@@ -1,0 +1,8 @@
+# Netlify læser denne fil ved hver udgivelse fra GitHub.
+[build]
+  publish = "."                              # selve siden ligger i roden
+  command = "node scripts/byg-ai-data.mjs"   # laver opskrifter.json til AI-funktionen
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

@@ -1,0 +1,5 @@
+# Laves automatisk ved hver udgivelse – skal ikke i Git
+netlify/functions/opskrifter.json
+node_modules/
+.netlify/
+.env

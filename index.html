@@ -1,0 +1,2155 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Drinksbogen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drinks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+/* Layout: ét roligt spor af spec-kort. Søgefelt og barskab klæber øverst; alt andet er liste. */
+:root{
+  --bg:#f5f7f2;
+  --surface:#ffffff;
+  --fg:#191d18;
+  --muted:#697065;
+  --line:#dde1d6;
+  --accent:#2f6b4f;
+  --accent-soft:#e4ede6;
+  --warn:#8a6a1f;
+  --font-ui:'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13160f; --surface:#1b1f19; --fg:#e9ebe3; --muted:#9aa292;
+    --line:#2d3329; --accent:#86bf9c; --accent-soft:#232e26; --warn:#d6b25f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13160f; --surface:#1b1f19; --fg:#e9ebe3; --muted:#9aa292;
+  --line:#2d3329; --accent:#86bf9c; --accent-soft:#232e26; --warn:#d6b25f;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:var(--font-ui); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+
+.wrap{
+  max-width:46rem; margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:2.5rem 4rem;
+}
+
+.masthead{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:.5rem 1rem;
+  padding-bottom:1rem; border-bottom:2px solid var(--fg);
+}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:700;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.count{font-family:var(--font-mono);font-size:.8rem;color:var(--muted);letter-spacing:.02em}
+.note{margin:1rem 0 0;font-size:.85rem;line-height:1.6;color:var(--muted);max-width:46ch}
+
+/* ---- værktøjslinje ---- */
+.tools{
+  position:sticky; top:env(safe-area-inset-top, 0px); z-index:5;
+  background:var(--bg); padding-block:.9rem; margin-top:1.25rem;
+  border-bottom:1px solid var(--line);
+}
+#q{
+  width:100%; font:500 1rem/1.3 var(--font-ui); color:var(--fg);
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:2px; padding:.6rem .75rem;
+}
+#q::placeholder{color:var(--muted)}
+.qrow{display:flex;gap:.4rem;align-items:stretch}
+.qrow #q{flex:1;min-width:0}
+#aibtn{flex:none;font:600 .85rem var(--font-ui);cursor:pointer;background:var(--accent);color:var(--bg);border:1px solid var(--accent);border-radius:2px;padding:0 .8rem;white-space:nowrap}
+#aibtn:hover{filter:brightness(1.08)}
+#aibtn:disabled{opacity:.45;cursor:default;filter:none}
+#ai{margin-top:1.25rem}
+#ai[hidden]{display:none}
+#ai .aihead{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.5rem}
+#ai h2{font-size:1.05rem;margin:0}
+#ai .aiq{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin:.35rem 0 0}
+#ai .aimsg{margin:.75rem 0 0;line-height:1.5}
+#ai .aimsg.err{color:var(--warn)}
+#ai .aigrund{margin:0 0 .5rem;font-size:.85rem;color:var(--accent);font-weight:500}
+#ai .aiclose{font:500 .78rem var(--font-ui);cursor:pointer;background:none;border:1px solid var(--accent);color:var(--accent);border-radius:2px;padding:.3rem .7rem;white-space:nowrap}
+#ai .aiclose:hover{background:var(--accent-soft)}
+#ai .ailist{margin-top:.5rem}
+.aiwait{display:inline-block;animation:aip 1.2s ease-in-out infinite}
+@keyframes aip{50%{opacity:.35}}
+#q:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+
+details.bar{margin-top:.6rem}
+details.bar > summary{
+  cursor:pointer; list-style:none;
+  font-family:var(--font-mono); font-size:.74rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--accent);
+  display:flex; align-items:center; gap:.5rem; padding:.35rem 0;
+}
+details.bar > summary::-webkit-details-marker{display:none}
+details.bar > summary::before{content:"▸";font-size:.8em;transition:transform .15s}
+details.bar[open] > summary::before{transform:rotate(90deg)}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.picked{
+  font-family:var(--font-ui); font-size:.72rem; letter-spacing:0;
+  text-transform:none; color:var(--muted);
+}
+.shelf{padding:.5rem 0 .75rem}
+.shelf h3{
+  font-family:var(--font-mono); font-size:.68rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted);
+  margin:.8rem 0 .4rem;
+}
+.shelf h3:first-child{margin-top:.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{display:inline-flex}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip span{
+  display:inline-block; cursor:pointer;
+  font-size:.82rem; line-height:1.25;
+  padding:.3rem .6rem; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); color:var(--fg);
+}
+.chip input:checked + span{
+  background:var(--accent); border-color:var(--accent);
+  color:var(--bg); font-weight:500;
+}
+.chip input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.shelf-actions{margin-top:.8rem}
+#clear,#more{
+  font:500 .78rem var(--font-ui); cursor:pointer;
+  background:none; border:1px solid var(--line); color:var(--muted);
+  border-radius:2px; padding:.3rem .7rem;
+}
+#clear:hover,#more:hover{color:var(--fg);border-color:var(--muted)}
+#reset{display:block;margin:.5rem 0 0;font:500 .78rem var(--font-ui);cursor:pointer;background:none;border:1px solid var(--accent);color:var(--accent);border-radius:2px;padding:.3rem .7rem}
+#reset[hidden]{display:none}
+#reset:hover{background:var(--accent-soft)}
+
+/* ---- sektioner ---- */
+.cat{
+  margin-top:2.25rem; font-family:var(--font-mono); font-size:.72rem;
+  font-weight:500; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent); display:flex; align-items:center; gap:.75rem;
+}
+.cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.cat.near{color:var(--warn)}
+
+/* ---- drink ---- */
+.drink{padding-block:1.4rem;border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:.7rem;margin-bottom:.65rem}
+.thumb{
+  flex:none; width:48px; height:48px; border-radius:3px;
+  object-fit:cover; background:var(--accent-soft);
+}
+.drink h2{font-size:1.3rem;font-weight:600;letter-spacing:-.015em;margin:0;min-width:0;text-wrap:balance}
+.miss{
+  font-family:var(--font-mono); font-size:.68rem; letter-spacing:.04em;
+  color:var(--warn); white-space:nowrap; margin-left:auto;
+}
+.specs{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}
+.specs li{display:grid;grid-template-columns:4.6rem 1fr;gap:.6rem;align-items:baseline;min-width:0}
+.amt{
+  font-family:var(--font-mono); font-size:.86rem;
+  font-variant-numeric:tabular-nums; color:var(--accent);
+}
+.ing{min-width:0}
+.ing.lack{color:var(--warn);font-weight:500}
+.ing em{font-style:normal;color:var(--muted);font-size:.86em}
+.method{
+  margin:.75rem 0 0; font-size:.92rem; line-height:1.55; color:var(--muted);
+  padding-left:.75rem; border-left:2px solid var(--accent-soft);
+}
+.src{
+  display:inline-block; margin-top:.55rem; font-family:var(--font-mono);
+  font-size:.7rem; letter-spacing:.04em; color:var(--muted);
+  text-decoration:none; border-bottom:1px solid var(--line);
+}
+.src:hover,.src:focus-visible{color:var(--accent);border-color:var(--accent)}
+#empty{margin-top:2rem;font-size:.9rem;color:var(--muted)}
+.drink h2 a{color:inherit;text-decoration:none}
+.drink h2 a:hover,.drink h2 a:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.head > a{flex:none;display:block;line-height:0;text-decoration:none}
+.jump{
+  font-family:var(--font-mono); font-size:.74rem; letter-spacing:.04em;
+  color:var(--accent); text-decoration:none; margin-left:auto;
+  border-bottom:1px solid currentColor;
+}
+.jump:hover,.jump:focus-visible{color:var(--fg)}
+/* ---- uden opskrift ---- */
+.uden{margin-top:4.5rem;scroll-margin-top:1rem}
+#top{scroll-margin-top:0}
+.note .top{color:var(--accent);text-decoration:none;white-space:nowrap}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:.35rem .75rem;margin:1.25rem 0 0;font-size:.82rem;align-items:baseline}
+.legend dd{margin:0;color:var(--muted)}
+.tag{
+  font-family:var(--font-mono); font-size:.68rem; letter-spacing:.02em;
+  color:var(--muted); background:var(--accent-soft);
+  padding:.15rem .5rem; border-radius:999px; white-space:nowrap;
+}
+.ulist{list-style:none;margin:0;padding:0}
+.ulist li{
+  display:flex; justify-content:space-between; align-items:baseline; gap:.75rem;
+  padding:.6rem 0; border-bottom:1px solid var(--line); font-size:.95rem;
+}
+.ulist a{color:var(--fg);text-decoration:none;font-weight:500}
+.ulist a:hover,.ulist a:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.ulist a.more{font-weight:400;font-size:.82rem;color:var(--muted);margin-left:.4rem}
+a.chip-link{
+  display:inline-block; font-size:.82rem; line-height:1.25; padding:.3rem .6rem;
+  border-radius:999px; border:1px solid var(--line); background:var(--surface);
+  color:var(--fg); text-decoration:none;
+}
+a.chip-link:hover,a.chip-link:focus-visible{border-color:var(--accent);color:var(--accent)}
+a.chip-link.off{opacity:.45;pointer-events:none}
+details.bar + details.bar{margin-top:0}
+.thumb.ph{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem;color:var(--accent)}
+.star{color:var(--warn);font-size:.85em}
+.cat.rec{color:var(--warn)}
+.fav{flex:none;margin-left:auto;align-self:flex-start;background:none;border:0;cursor:pointer;font-size:1.45rem;line-height:1;padding:.1rem .15rem;color:var(--muted)}
+.fav.on{color:#c2413a}
+.fav:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.miss + .fav{margin-left:.4rem}
+.mynote{margin:.6rem 0 0}
+.bchip{font:inherit;font-size:.86rem;line-height:1.2;padding:.4rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.bchip small{color:var(--muted);font-family:var(--font-mono);font-size:.72rem}
+.bchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
+.bchip[aria-pressed="true"] small{color:var(--bg);opacity:.8}
+.bchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cartbtn{flex:none;align-self:flex-start;margin-left:auto;background:none;border:0;cursor:pointer;padding:.15rem;line-height:0;color:var(--muted)}
+.cartbtn.on{color:var(--accent)}
+.cartbtn.on svg path{fill:var(--accent-soft)}
+.cartbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.cartbtn + .fav{margin-left:.2rem}
+.miss + .cartbtn{margin-left:.4rem}
+.scale{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 0;font-size:.8rem;color:var(--muted)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.step button{font:600 1rem/1 var(--font-ui);width:2rem;height:1.8rem;background:none;border:0;color:var(--accent);cursor:pointer;border-radius:999px}
+.step button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.stepv{min-width:1.6rem;text-align:center;font-family:var(--font-mono);font-size:.85rem;color:var(--fg)}
+#cartbar{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom,0px));font:600 .9rem var(--font-ui);background:var(--accent);color:var(--bg);border:0;border-radius:999px;padding:.75rem 1.3rem;box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
+#cartbar[hidden]{display:none}
+body.has-cart{padding-bottom:5rem}
+#cartdlg{width:min(34rem,calc(100% - 2rem));max-height:86vh;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);box-sizing:border-box}
+#cartdlg::backdrop{background:rgba(0,0,0,.4)}
+.carthead{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.1rem .4rem;position:sticky;top:0;background:var(--bg)}
+.carthead h2{margin:0;font-size:1.2rem}
+.carthead .x{font-size:1.6rem;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:.1rem .3rem}
+.cartbody{padding:0 1.1rem;overflow:auto}
+.cartbody h3{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500;margin:1.1rem 0 .4rem}
+.cartbody h4{font-size:.75rem;color:var(--muted);font-weight:600;margin:.8rem 0 .2rem}
+.cartdrinks,.shop{list-style:none;margin:0;padding:0}
+.cartdrinks li{display:flex;align-items:center;gap:.6rem;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.cartdrinks li > span:first-child{flex:1;min-width:0}
+.cartdrinks .rm{background:none;border:0;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 .2rem}
+.shop li{display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;padding:.3rem 0;border-bottom:1px solid var(--line)}
+.shop li .sname{flex:1}
+.shopx{flex:none;align-self:center;width:2rem;height:2rem;margin-right:-.4rem;background:none;border:0;cursor:pointer;color:var(--fg);font:400 1.5rem/1 var(--font-ui);border-radius:50%}
+.shopx:hover{background:var(--accent-soft)}
+.shopx:focus-visible,.shopback:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.shopback{flex:none;align-self:center;background:none;border:0;cursor:pointer;color:var(--accent);font:500 .75rem var(--font-ui);padding:.2rem 0;white-space:nowrap}
+.shopback:hover{text-decoration:underline}
+.cartbody h3 + .muted{margin:-.2rem 0 .2rem}
+.sname{min-width:0}
+.sname small{display:block;font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.samt{flex:none;font-family:var(--font-mono);font-size:.82rem;color:var(--accent);text-align:right}
+.owned{margin-top:1rem}
+.owned summary{cursor:pointer;font-size:.85rem;color:var(--muted)}
+.cartbody .muted{color:var(--muted);font-size:.85rem}
+.cartfoot{display:flex;gap:.6rem;flex-wrap:wrap;padding:1rem 1.1rem;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin-top:1rem}
+.cartfoot button{font:500 .82rem var(--font-ui);cursor:pointer;border-radius:4px;padding:.5rem .9rem;border:1px solid var(--accent)}
+#cartcopy{background:var(--accent);color:var(--bg)}
+#cartempty{background:none;color:var(--accent)}
+.notetxt{margin:0 0 .3rem;padding:.5rem .7rem;border-radius:4px;background:var(--accent-soft);font-size:.9rem;line-height:1.45;white-space:pre-wrap}
+.notebtn{font:500 .78rem var(--font-ui);color:var(--accent);background:none;border:0;padding:.2rem 0;cursor:pointer}
+.notebtn:hover{text-decoration:underline}
+.notebtn.quiet{color:var(--muted);margin-left:.9rem}
+.mynote textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:.5rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--fg);resize:vertical}
+.mynote textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.noterow{margin-top:.3rem}
+.classic{margin:.45rem 0 0;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.02em;color:var(--muted)}
+.tt{min-width:0;display:flex;flex-direction:column}
+.lvl{margin:.15rem 0 0;font-size:.85rem;line-height:1.2;color:var(--muted);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.lvl em{font-style:italic}
+.lvl .sep{opacity:.6}
+.lvl .miss{margin-left:0;font-size:.72rem}
+.basics{margin:0 0 .8rem;font-size:.8rem;line-height:1.4;color:var(--muted)}
+.note{margin:1rem 0;padding:.75rem .9rem;border-radius:6px;background:var(--accent-soft);color:var(--fg);font-size:.9rem;line-height:1.4}
+.note.buy strong{display:block;font-weight:600;margin-bottom:.25rem}
+.note.buy ul{margin:0;padding:0 0 0 1.1rem}
+.note.buy li{margin:.1rem 0}
+.tags{margin:.3rem 0 0;font-size:.8rem;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .35rem;color:var(--muted)}
+.tags .sep{opacity:.6}
+.tags button{font:inherit;color:var(--accent);background:none;border:0;padding:.15rem 0;margin:0;cursor:pointer;font-weight:500}
+.tags button:hover{text-decoration:underline}
+.tags button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.glass{display:inline-flex;align-items:center;gap:.25rem}
+.glass svg{flex:none;color:var(--accent)}
+.shelf:not(.all) .chip.rare:not(.on){display:none}
+.shelf:not(.all) .grp:not(:has(.chip:not(.rare), .chip.on)){display:none}
+#more{color:var(--accent);border-color:var(--accent)}
+.drink.has-pic{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:1rem;align-items:start}
+.drink.has-pic > .head{grid-column:1 / -1}
+.drink.has-pic > .specs{grid-column:1;grid-row:2}
+.drink.has-pic > .picwrap{grid-column:2;grid-row:2;align-self:start}
+.drink.has-pic > .method, .drink.has-pic > .classic, .drink.has-pic > .mynote, .drink.has-pic > .scale{grid-column:1 / -1}
+.ill{color:var(--fg);background:none}.ill svg{width:100%;height:100%;display:block}
+.picwrap{display:block;line-height:0;text-decoration:none}
+.pic{width:112px;height:112px;object-fit:cover;border-radius:6px;background:var(--accent-soft);display:block}
+@media (min-width:40rem){.drink.has-pic{grid-template-columns:minmax(0,1fr) 140px}.pic{width:140px;height:140px}}
+/* ---- ordliste ---- */
+details.gloss{margin-top:.6rem;border-bottom:1px solid var(--line)}
+details.gloss > summary{
+  cursor:pointer; list-style:none;
+  font-family:var(--font-mono); font-size:.74rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--accent);
+  display:flex; align-items:center; gap:.5rem; padding:.35rem 0 .6rem;
+}
+details.gloss > summary::-webkit-details-marker{display:none}
+details.gloss > summary::before{content:"▸";font-size:.8em;transition:transform .15s}
+details.gloss[open] > summary::before{transform:rotate(90deg)}
+.gloss-body{padding:0 0 1rem}
+.gloss-body h3{
+  font-family:var(--font-mono); font-size:.68rem; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); margin:1rem 0 .45rem;
+}
+.gloss-body h3:first-child{margin-top:.2rem}
+.gloss-body dl{display:grid;grid-template-columns:minmax(7rem,11rem) 1fr;gap:.35rem .9rem;margin:0;font-size:.88rem;line-height:1.45}
+.gloss-body dt{font-weight:600}
+.gloss-body dd{margin:0;color:var(--muted)}
+@media (max-width:30rem){.gloss-body dl{grid-template-columns:1fr;gap:0}.gloss-body dd{margin-bottom:.5rem}}
+</style>
+
+<div class="wrap" id="top">
+
+  <header class="masthead">
+    <h1>Drinksbogen</h1>
+    <span class="count"><span id="n">185</span> opskrifter</span>
+    <a class="jump" href="#uden-opskrift">67 uden opskrift ↓</a>
+  </header>
+
+
+  <div class="book">
+  <div class="tools">
+    <label for="q" class="sr-only" hidden>Søg</label>
+    <div class="qrow"><input id="q" type="search" placeholder="Søg, eller beskriv en drink og tryk Spørg AI" autocomplete="off" enterkeyhint="search"><button type="button" id="aibtn" disabled title="Få forslag fra AI ud fra det, du har skrevet">Spørg AI</button></div>
+
+    <details class="bar" id="lvlbox">
+      <summary>Sværhedsgrad <span class="picked" id="lvlpicked">— alle</span></summary>
+      <div class="shelf"><div class="chips" id="lvlchips"></div></div>
+    </details>
+
+    <details class="bar" id="btlbox">
+      <summary>Start med en flaske <span class="picked" id="btlpicked">— hvad kan jeg lave med …?</span></summary>
+      <div class="shelf all" id="btlshelf"></div>
+    </details>
+
+    <details class="bar" id="catbox">
+      <summary>Kategorier <span class="picked" id="catpicked">— hop til en kategori</span></summary>
+      <div class="shelf"><div class="chips" id="catchips"></div></div>
+    </details>
+
+    <details class="bar" id="bar" hidden>
+      <summary>
+        Mit barskab
+        <span class="picked" id="picked">— vælg det du har hjemme</span>
+      </summary>
+      <div class="shelf" id="shelf"></div>
+      <div class="shelf-actions"><button type="button" id="more">Vis flere</button> <button type="button" id="clear">Ryd alle</button></div>
+    </details>
+    <button type="button" id="reset" hidden>× Nulstil alle valg</button>
+  </div>
+
+  <details class="gloss" id="ordliste">
+    <summary>Ordliste <span class="picked">— bar-ord, ingredienser og mål forklaret</span></summary>
+    <div class="gloss-body">
+      <h3>Teknikker</h3>
+      <dl>
+        <dt>Ryst med is</dt><dd>Fyld shakeren med is og ryst hårdt i 10–15 sekunder.</dd>
+        <dt>Tør-ryst</dt><dd>Ryst først uden is, så æggehviden bliver til skum. Ryst derefter igen med is.</dd>
+        <dt>Si</dt><dd>Hæld drinken gennem shakerens si, så isen bliver tilbage.</dd>
+        <dt>Dobbeltsi</dt><dd>Hæld også gennem en lille te-si. Den fanger issplinter, frugtkød og urter.</dd>
+        <dt>Rør med is</dt><dd>Rør i et glas med is i 20–30 sekunder. Bruges til drinks uden juice, så de forbliver klare.</dd>
+        <dt>Byg i glas</dt><dd>Hæld ingredienserne direkte i serveringsglasset med is.</dd>
+        <dt>Swizzl</dt><dd>Rør drinken op og ned med en bar-ske i et glas fyldt med knust is, til glasset dugger.</dd>
+        <dt>Mudl</dt><dd>Mos frugt eller urter i bunden af shakeren, fx med enden af en grydeske.</dd>
+        <dt>Top med</dt><dd>Fyld glasset op til sidst med fx danskvand, tonic eller champagne, og rør let.</dd>
+        <dt>Flyd</dt><dd>Hæld forsigtigt hen over bagsiden af en ske, så laget lægger sig ovenpå.</dd>
+        <dt>Pres skal over</dt><dd>Bøj et stykke citrusskal over glasset, så olien sprøjter ud over drinken.</dd>
+        <dt>Skyl glasset</dt><dd>Hæld en smule i glasset, drej det rundt, så indersiden bliver dækket, og hæld resten ud.</dd>
+        <dt>Salt- / sukkerkant</dt><dd>Gnid kanten af glasset med citron og dyp den i salt eller sukker.</dd>
+        <dt>Stor isterning</dt><dd>Én stor isklump smelter langsommere end mange små, så drinken ikke bliver vandet.</dd>
+        <dt>Kold / frossen coupe</dt><dd>Sæt glasset i fryseren 10 minutter før, eller fyld det med isvand mens du ryster.</dd>
+      </dl>
+      <h3>Ingredienser</h3>
+      <dl>
+        <dt>Simple syrup</dt><dd>Kraftig sukkerlage: 2 dele sukker til 1 del vand.</dd>
+        <dt>Demerara syrup</dt><dd>Sukkerlage lavet på brunt rørsukker.</dd>
+        <dt>Honey syrup</dt><dd>Honning og varmt vand, lige dele.</dd>
+        <dt>Saline</dt><dd>Saltvand, typisk 1 del salt til 4 dele vand. Doseres i dråber.</dd>
+        <dt>Egg white</dt><dd>Æggehvide, ca. 3 cl (ét æg). Kan erstattes med aquafaba (væden fra kikærter på dåse).</dd>
+        <dt>Heavy cream</dt><dd>Piskefløde.</dd>
+        <dt>Bitters</dt><dd>Koncentrerede krydderdråber, fx Angostura. Doseres i dashes. Fås i bedre supermarkeder og vinhandlere.</dd>
+        <dt>Orgeat</dt><dd>Mandelsirup.</dd>
+        <dt>Grenadine</dt><dd>Granatæblesirup.</dd>
+        <dt>Sweet / dry vermouth</dt><dd>Rød, sød vermouth / tør, hvid vermouth.</dd>
+        <dt>White / aged rum</dt><dd>Lys rom / lagret, mørk rom.</dd>
+        <dt>Soda water, club soda</dt><dd>Danskvand.</dd>
+        <dt>Orange liqueur, dry curaçao</dt><dd>Appelsinlikør, fx Cointreau. Kan som regel bytte plads.</dd>
+        <dt>Elderflower liqueur</dt><dd>Hyldeblomstlikør, fx St-Germain.</dd>
+        <dt>Oleo saccharum</dt><dd>Sirup af citrusskal og sukker, der står og trækker uden varme, til sukkeret er opløst i skallens olie.</dd>
+        <dt>Cream of coconut</dt><dd>Sødet kokoscreme. Ikke det samme som kokosmælk.</dd>
+      </dl>
+      <h3>Mål og glas</h3>
+      <dl>
+        <dt>Dash</dt><dd>Et hurtigt stænk fra flasken, ca. 1 ml.</dd>
+        <dt>Bsk / bsp</dt><dd>Barske, ca. en teske (5 ml).</dd>
+        <dt>Tsk / spsk</dt><dd>Teske 5 ml / spiseske 15 ml.</dd>
+        <dt>Shot espresso</dt><dd>Ca. 3 cl.</dd>
+        <dt>Coupe</dt><dd>Lavt, bredt glas på stilk.</dd>
+        <dt>Highball</dt><dd>Højt, smalt glas.</dd>
+        <dt>Lowball</dt><dd>Lavt, bredt glas uden stilk.</dd>
+      </dl>
+    </div>
+  </details>
+
+  <section id="ai" hidden aria-live="polite">
+    <div class="aihead"><h2>AI-forslag</h2><button type="button" class="aiclose" id="aiclose">× Luk forslag</button></div>
+    <p class="aiq" id="aiq"></p>
+    <p class="aimsg" id="aimsg"></p>
+    <div class="ailist" id="ailist"></div>
+  </section>
+  <div id="list"></div>
+  <p id="empty" hidden></p>
+  </div>
+
+  <button type="button" id="cartbar" hidden>Indkøbsliste</button>
+  <dialog id="cartdlg" aria-labelledby="cart-h">
+    <div class="carthead"><h2 id="cart-h">Indkøbsliste</h2><button type="button" class="x" id="cartclose" aria-label="Luk">×</button></div>
+    <div class="cartbody"></div>
+    <div class="cartfoot"><button type="button" id="cartcopy">Kopiér "skal købes"</button> <button type="button" id="cartempty">Tøm listen</button></div>
+  </dialog>
+  <section class="uden" id="uden-opskrift" aria-labelledby="uden-h">
+    <header class="masthead uden-head">
+      <h1 id="uden-h">Uden opskrift</h1>
+      <span class="count">67 punkter</span>
+    </header>
+    <p class="note">Gemte opslag, hvor opskriften ikke står i teksten. Dubletter af drinks, der allerede er i bogen, er udeladt. <a class="top" href="#top">Til toppen ↑</a></p>
+    <dl class="legend"><dt><span class="tag">Se videoen</span></dt><dd>Opskriften står ikke i teksten – sandsynligvis i videoen.</dd><dt><span class="tag">Batch i teksten</span></dt><dd>Opskrift til en hel kande/flaske i teksten.</dd><dt><span class="tag">Opskrift andetsteds</span></dt><dd>Forfatteren henviser til sin bog eller hjemmeside.</dd><dt><span class="tag">Flere drinks</span></dt><dd>Oversigt over flere drinks.</dd><dt><span class="tag">Færdigdrink</span></dt><dd>Bygget på en købt dåsedrink.</dd><dt><span class="tag">Uden tekst</span></dt><dd>Ingen billedtekst – titlen er gættet ud fra billedet.</dd></dl>
+    <h2 class="cat">Gin · 4</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DLQBASqN4Th/" target="_blank" rel="noopener">Breakfast Martini ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DLQKEIxN9BT/" target="_blank" rel="noopener">Martini (Stanley Tucci) ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DGT9BLaOzd5/" target="_blank" rel="noopener">White Lady ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DJr43-gy01p/" target="_blank" rel="noopener">5 gin-cocktails at bestille ↗</a></span><span class="tag">Flere drinks</span></li>
+    </ul>
+    <h2 class="cat">Whisky &amp; bourbon · 3</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DLP869sxaf7/" target="_blank" rel="noopener">Ex-pat ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DBR-DkdI3M-/" target="_blank" rel="noopener">Hjemmelavet kanelwhisky (Fireball-kopi) ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DC2Df8QSgrY/" target="_blank" rel="noopener">Peaches &amp; Cream Hot Toddy ↗</a></span><span class="tag">Opskrift andetsteds</span></li>
+    </ul>
+    <h2 class="cat">Rom &amp; tiki · 2</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DHKJosfxngA/" target="_blank" rel="noopener">Daiquiri (Ten To One) ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DKxCGygpC91/" target="_blank" rel="noopener">Daiquiri No. 2 ↗</a></span><span class="tag">Se videoen</span></li>
+    </ul>
+    <h2 class="cat">Tequila &amp; mezcal · 4</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DJ6_YMMJ0D_/" target="_blank" rel="noopener">Lavender Paloma ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DFbDb_ZSkzc/" target="_blank" rel="noopener">Pidgeot ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DCp0Hr1SKR5/" target="_blank" rel="noopener">Persimmon Mezcal Sour ↗</a></span><span class="tag">Opskrift andetsteds</span></li>
+      <li><span><a href="https://www.instagram.com/p/DWzRZzkkcMQ/" target="_blank" rel="noopener">Mango Margarita (Cutwater) ↗</a></span><span class="tag">Færdigdrink</span></li>
+    </ul>
+    <h2 class="cat">Vodka, vin &amp; øvrige · 9</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DBHBmqkoNOr/" target="_blank" rel="noopener">Alaskan Duck Fart (shot) ↗</a> <a class="more" href="https://www.instagram.com/p/DEH5qMyIlgq/" target="_blank" rel="noopener">opslag 2 ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DJVRFDBy99x/" target="_blank" rel="noopener">Sour med kirsebær (navn ukendt) ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DFf08F9PAVe/" target="_blank" rel="noopener">Æble-sangria ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DBrPWL3STR0/" target="_blank" rel="noopener">Camping Sangrias (3 varianter) ↗</a></span><span class="tag">Batch i teksten</span></li>
+      <li><span><a href="https://www.instagram.com/p/DCFcp-dRiGQ/" target="_blank" rel="noopener">Hvid æble-sangria med ingefærøl ↗</a></span><span class="tag">Batch i teksten</span></li>
+      <li><span><a href="https://www.instagram.com/p/DCuUbNspgum/" target="_blank" rel="noopener">Tranebær-sangria med prosecco ↗</a></span><span class="tag">Batch i teksten</span></li>
+      <li><span><a href="https://www.instagram.com/p/DAEiwhGSybQ/" target="_blank" rel="noopener">Æble-appelsin-sangria med ahorn ↗</a></span><span class="tag">Batch i teksten</span></li>
+      <li><span><a href="https://www.instagram.com/p/C8OwtH6tAcO/" target="_blank" rel="noopener">Malibu (billedopslag) ↗</a></span><span class="tag">Uden tekst</span></li>
+      <li><span><a href="https://www.instagram.com/p/DEo3YXZtFRV/" target="_blank" rel="noopener">Rød highball med kirsebær ↗</a></span><span class="tag">Uden tekst</span></li>
+    </ul>
+    <h2 class="cat">Bitter &amp; aperitivo · 6</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/C7pS4hgtgo7/" target="_blank" rel="noopener">Chestnut Cup ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DKKkha3JMU7/" target="_blank" rel="noopener">Daisy de Santiago ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DIhOdJVNI2Q/" target="_blank" rel="noopener">Gin Basil Spritz ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DGogjryORNN/" target="_blank" rel="noopener">Limoncello Spritz ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DPoVOpkDSSc/" target="_blank" rel="noopener">5 glemte klassikere (Bijou, Last Word m.fl.) ↗</a></span><span class="tag">Flere drinks</span></li>
+      <li><span><a href="https://www.instagram.com/p/DXKP1OoDX71/" target="_blank" rel="noopener">Italienske aperitivo-klassikere (Americano, Negroni m.fl.) ↗</a></span><span class="tag">Flere drinks</span></li>
+    </ul>
+    <h2 class="cat">Kaffe- &amp; dessertdrinks · 11</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DChV1Ofobwc/" target="_blank" rel="noopener">B-52 og B-55 (shots) ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DR5JfM9ja-E/" target="_blank" rel="noopener">Black Russian ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DEga4gjPk2w/" target="_blank" rel="noopener">Donald Duck ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DPCYAn1khdC/" target="_blank" rel="noopener">Licor 43-drink ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DQblRu-jFBs/" target="_blank" rel="noopener">Limoncello Espresso ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DWyys7Egvnd/" target="_blank" rel="noopener">Baileys Milk Punch (milk-washed) ↗</a></span><span class="tag">Batch i teksten</span></li>
+      <li><span><a href="https://www.instagram.com/p/DSdD1zEAIgt/" target="_blank" rel="noopener">Kokos-fat-washed rom med kaffelikør ↗</a></span><span class="tag">Batch i teksten</span></li>
+      <li><span><a href="https://www.instagram.com/p/DC4a8r1tgLG/" target="_blank" rel="noopener">Bartender-video ↗</a></span><span class="tag">Uden tekst</span></li>
+      <li><span><a href="https://www.instagram.com/p/DGa1SEnM7Ce/" target="_blank" rel="noopener">Kaffedrink med mælkeskum ↗</a></span><span class="tag">Uden tekst</span></li>
+      <li><span><a href="https://www.instagram.com/p/DNCKkI4JN-C/" target="_blank" rel="noopener">Likør-smagning ↗</a></span><span class="tag">Uden tekst</span></li>
+      <li><span><a href="https://www.instagram.com/p/DTf6pVdDhtZ/" target="_blank" rel="noopener">Ældre bartender laver drink ↗</a></span><span class="tag">Uden tekst</span></li>
+    </ul>
+    <h2 class="cat">Cocktails blandet · 6</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/C9CCfh_Bn9g/" target="_blank" rel="noopener">Frozen G&amp;T ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DCm688-zV4f/" target="_blank" rel="noopener">Long Island Iced Coffee ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/C66eeRNo6YS/" target="_blank" rel="noopener">UMUT ↗</a></span><span class="tag">Se videoen</span></li>
+      <li><span><a href="https://www.instagram.com/p/DElHVakzjyK/" target="_blank" rel="noopener">Cocktails under 150 kcal ↗</a></span><span class="tag">Flere drinks</span></li>
+      <li><span><a href="https://www.instagram.com/p/DDt8YryM-mB/" target="_blank" rel="noopener">Gin-drink med Bombay Sapphire ↗</a></span><span class="tag">Uden tekst</span></li>
+      <li><span><a href="https://www.instagram.com/p/C6Vfa39stic/" target="_blank" rel="noopener">Vodka-highball med lime og mynte ↗</a></span><span class="tag">Uden tekst</span></li>
+    </ul>
+    <h2 class="cat">Teknik, sirup &amp; ingredienser · 22</h2>
+    <ul class="ulist">
+      <li><span><a href="https://www.instagram.com/p/DVgqdPcAg8P/" target="_blank" rel="noopener">Blueberry Cosmo ↗</a></span><span class="tag">Drink</span></li>
+      <li><span><a href="https://www.instagram.com/p/DCrY-miMZwc/" target="_blank" rel="noopener">Cinnamon Sour ↗</a></span><span class="tag">Drink</span></li>
+      <li><span><a href="https://www.instagram.com/p/DO6ObpVjM_r/" target="_blank" rel="noopener">Clarified Chocolate Orange Negroni ↗</a></span><span class="tag">Drink</span></li>
+      <li><span><a href="https://www.instagram.com/p/DZI5igjxuT2/" target="_blank" rel="noopener">Fernet &amp; Coke, alkoholfri (hjemmelavet cola-sirup) ↗</a></span><span class="tag">Drink</span></li>
+      <li><span><a href="https://www.instagram.com/p/DCHqMsWsJ_Y/" target="_blank" rel="noopener">Gin Basil Smash med oleo saccharum ↗</a></span><span class="tag">Drink</span></li>
+      <li><span><a href="https://www.instagram.com/p/DEXvqJvPqjL/" target="_blank" rel="noopener">Sangria ↗</a></span><span class="tag">Drink</span></li>
+      <li><span><a href="https://www.instagram.com/p/DPOvqsODWrZ/" target="_blank" rel="noopener">Agurkesirup ↗</a></span><span class="tag">Sirup & ingredienser</span></li>
+      <li><span><a href="https://www.instagram.com/p/DG0YzM5SCQI/" target="_blank" rel="noopener">Apple cordial ↗</a></span><span class="tag">Sirup & ingredienser</span></li>
+      <li><span><a href="https://www.instagram.com/p/DU1xhcDDzH4/" target="_blank" rel="noopener">Blåbærsirup ↗</a> <a class="more" href="https://www.instagram.com/p/DU4aGqigqBW/" target="_blank" rel="noopener">opslag 2 ↗</a></span><span class="tag">Sirup & ingredienser</span></li>
+      <li><span><a href="https://www.instagram.com/p/DZGyxTWCiX3/" target="_blank" rel="noopener">Cointreau-skum ↗</a></span><span class="tag">Sirup & ingredienser</span></li>
+      <li><span><a href="https://www.instagram.com/p/DKakd0eBFeI/" target="_blank" rel="noopener">Macererede kirsebær ↗</a></span><span class="tag">Sirup & ingredienser</span></li>
+      <li><span><a href="https://www.instagram.com/p/DEI3qzxTyA9/" target="_blank" rel="noopener">Super juice (lime) ↗</a> <a class="more" href="https://www.instagram.com/p/DS_oey4DWmk/" target="_blank" rel="noopener">opslag 2 ↗</a></span><span class="tag">Sirup & ingredienser</span></li>
+      <li><span><a href="https://www.instagram.com/p/DTxcf_HD2uF/" target="_blank" rel="noopener">Alternativer til æg ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DJYf1NJM9md/" target="_blank" rel="noopener">Clarified cocktails med skum ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DExKR2Wst8m/" target="_blank" rel="noopener">Fat-washing af vand ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DGwLRtESuek/" target="_blank" rel="noopener">Fjern bobler med citrusskal ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DDdI-SEvMH8/" target="_blank" rel="noopener">Hjemmebartenderes typiske fejl ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DFx7_V_PosO/" target="_blank" rel="noopener">Røre en drink korrekt ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DGyPPQ1PPIX/" target="_blank" rel="noopener">Salt i cocktails ↗</a> <a class="more" href="https://www.instagram.com/p/DQ-JBdQkVV_/" target="_blank" rel="noopener">opslag 2 ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/C__luWSPmnC/" target="_blank" rel="noopener">Shake: dirty martini vs. espresso martini ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DQxrg7hDJ3o/" target="_blank" rel="noopener">Shaker-roll ↗</a></span><span class="tag">Teknik</span></li>
+      <li><span><a href="https://www.instagram.com/p/DPCpZaBkZ4n/" target="_blank" rel="noopener">Shine (klar whiskey) – anmeldelse ↗</a></span><span class="tag">Teknik</span></li>
+    </ul>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* amt, tekst, nøgle, 1 = pynt/valgfri (tæller ikke med i "kan laves") */
+var R = [
+ {n:"Ramos Gin Fizz", d:3, s:"ramos-gin-fizz", c:"DeffZBiPexO", m:"Alt undtagen soda: tør-ryst, ryst med is, si i højt glas og top med soda.", i:[
+   ["6 cl","Old Tom gin","gin"],["3 cl","Heavy cream","cream"],["2 cl","Rich syrup (2:1)","simple"],
+   ["1,5 cl","Lemon juice","lemon"],["1,5 cl","Lime juice","lime"],["","Egg white","eggwhite"],
+   ["1 dash","Orange blossom water","orangeblossom"],["3 cl","Club soda","soda"]]},
+ {n:"Too Soon", s:"too-soon", c:"DNOtcrkuaFf", m:"Mudl appelsinskiverne, tilsæt resten, ryst med is, dobbeltsi i coupe.", i:[
+   ["2 stk","Orange slices","orange"],["3 cl","Gin","gin"],["3 cl","Cynar","cynar"],
+   ["2 cl","Lemon juice","lemon"],["1,5 cl","Simple syrup","simple"]]},
+ {n:"Bee's Knees", s:"bees-knees", c:"DLGNyWUvUoA", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["6 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["2 cl","Honey syrup","honey"]]},
+ {n:"Star Daisy", s:"star-daisy", c:"DQXDLgfjxRt", m:"Ryst med is, si i coupe, pynt med citronskal.", i:[
+   ["2 cl","Gin","gin"],["2 cl","Apple brandy","applebrandy"],["2 cl","Dry curaçao","orangeliq"],
+   ["2 cl","Lemon juice","lemon"],["0,75 cl","Simple syrup","simple"]]},
+ {n:"Clover Club", s:"clover-club", c:"DT_preygQAX", m:"Tør-ryst, ryst med is, si i coupe.", i:[
+   ["4,5 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["2 cl","Simple syrup","simple"],
+   ["3 stk","Muddled raspberries","raspberry"],["","Egg white","eggwhite"]]},
+ {n:"Citrus Skies", s:"citrus-skies", c:"DXhvwANkgwT", m:"Ryst med is, si i kold coupe, pynt med citronskal.", i:[
+   ["4,5 cl","Gin","gin"],["1,5 cl","Maraschino","maraschino"],["1,5 cl","Limoncello","limoncello"],
+   ["2 cl","Lemon juice","lemon"],["0,75 cl","Simple syrup","simple"],["4 dashes","Chamomile bitters","chamomilebitters"]]},
+ {n:"Blueberry Jam Sour", g:"lav", s:"blueberry-jam-sour", c:"DBEyCK6Id1U", m:"Tør-ryst, ryst med is, si i glas.", i:[
+   ["6 cl","Gin","gin"],["2 tsk","Blueberry jam","blueberryjam"],["3 cl","Lemon juice","lemon"],
+   ["","Egg white","eggwhite"],["","Blueberries","blueberry",1]]},
+ {n:"Limoncello Gin Fizz", s:"limoncello-gin-fizz", c:"DAQ_fqqsXoG", m:"Tør-ryst, ryst med is, si i highball, top med soda.", i:[
+   ["3 cl","Gin","gin"],["3 cl","Limoncello","limoncello"],["3 cl","Lemon juice","lemon"],
+   ["1,5 cl","Simple syrup","simple"],["","Egg white","eggwhite"],["","Soda water","soda"],
+   ["","Rosemary","rosemary",1]]},
+ {n:"Snowglobe", g:"hoej", s:"snowglobe", c:"DCXLcFQSLhX", m:"Byg i glas med is, rør glitteret i til sidst.", i:[
+   ["6 cl","Gin","gin"],["24 cl","Tonic water","tonic"],["¼ tsk","Edible glitter","glitter",1],
+   ["1 stk","Rosemary sprig","rosemary",1]]},
+ {n:"Gin & Cola", s:"gin-cola", c:"DCPWo-Kv-bC", m:"Byg i højt glas med is, top med cola.", i:[
+   ["6 cl","London Dry gin","gin"],["1,5 cl","Lime juice","lime"],
+   ["4 dashes","Angostura bitters","angostura"],["24 cl","Coke","cola"]]},
+ {n:"Soundscape", s:"soundscape", c:"DB6-NClycPU", m:"Ryst med is, finsi i coupe, pres appelsinskal over.", i:[
+   ["5 cl","Gin","gin"],["2 cl","Aperol","aperol"],["2 cl","Orange juice","orangejuice"],
+   ["1 cl","Lemon juice","lemon"],["1–2 bsk","Simple syrup","simple"]]},
+ {n:"Monkey Gland", s:"monkey-gland", c:"DFN8jq_p8n1", m:"Ryst med is, finsi i coupe, pynt med appelsinskal.", i:[
+   ["6 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["1,5 cl","Simple syrup","simple"],
+   ["0,75 cl","Grenadine","grenadine"],["2 dashes","Absinthe","absinthe"],["2 stk","Orange twists","orange",1]]},
+ {n:"Lady in Red", g:"coupe", s:"lady-in-red", c:"DFqVzILIH5E", m:"Mudl hindbær, tør-ryst, ryst med is, si i glas.", i:[
+   ["4,5 cl","Gin","gin"],["2 cl","Cointreau","orangeliq"],["5 stk","Muddled raspberries","raspberry"],
+   ["1,5 cl","Grenadine","grenadine"],["3 cl","Lemon juice","lemon"],["","Egg white","eggwhite"]]},
+ {n:"London Calling", s:"london-calling", c:"C7OIIL3vTd5", m:"Ryst med is, si i kold coupe, pynt med grapefrugtskal.", i:[
+   ["4,5 cl","Gin","gin"],["1,5 cl","Fino sherry","fino"],["1,5 cl","Simple syrup","simple"],
+   ["1,5 cl","Lemon juice","lemon"],["2 dashes","Orange bitters","orangebitters"]]},
+ {n:"Giny Germain", s:"giny-germain", c:"DGncAU0J9zx", m:"Mudl agurk, tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["4,5 cl","Gin","gin"],["2 cl","St-Germain","elderflower"],["2 cl","Simple syrup","simple"],
+   ["1 cl","Lemon juice","lemon"],["1 cl","Lime juice","lime"],
+   ["3 tommer","Cucumber, diced","cucumber"],["","Egg white","eggwhite"]]},
+ {n:"Gin Daisy", s:"gin-daisy", c:"DGdI9eQsXTs", m:"Ryst med is, si over frisk is, top med soda.", i:[
+   ["6 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["2 cl","Orange liqueur","orangeliq"],
+   ["","Soda water","soda"]]},
+ {n:"St Patrick's Gin Fizz", s:"st-patricks-gin-fizz", c:"DG_G5xSoKHK", m:"Tør-ryst, ryst med is, si i highball, top med tonic.", i:[
+   ["3 cl","Irish gin","gin"],["3 cl","Midori","midori"],["3 cl","Lemon juice","lemon"],
+   ["0,75 cl","Simple syrup","simple"],["","Egg white","eggwhite"],["","Tonic water","tonic"]]},
+ {n:"Southside", s:"southside", c:"DHTgIeCOM7d", m:"Ryst med is og mynte, dobbeltsi i coupe.", i:[
+   ["6 cl","Gin","gin"],["3 cl","Lime juice","lime"],["2 cl","Simple syrup","simple"],
+   ["","Mint","mint"]]},
+ {n:"White Linen", s:"white-linen", c:"DIInejmu7nz", m:"Mudl agurk, ryst med is, si i highball, top med soda.", i:[
+   ["4,5 cl","London Dry gin","gin"],["2 cl","Elderflower liqueur","elderflower"],
+   ["2 cl","Lime juice","lime"],["1,5 cl","Simple syrup","simple"],
+   ["8 skiver","Cucumber","cucumber"],["6 cl","Soda water","soda"]]},
+ {n:"Market Price", s:"market-price", c:"DKIj8G1B0R6", m:"Ryst med is og basilikum, dobbeltsi over frisk is.", i:[
+   ["4,5 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["2 cl","Ginger syrup","ginger"],
+   ["8–10 blade","Lemon basil","lemonbasil"]]},
+ {n:"Bebbo", s:"bebbo", c:"DNYPfbCRgly", m:"Ryst med is, si i coupe.", i:[
+   ["6 cl","Gin","gin"],["1,5 cl","Honey syrup","honey"],["1,5 cl","Lemon juice","lemon"],
+   ["1,5 cl","Orange juice","orangejuice"],["","Angostura bitters","angostura"]]},
+ {n:"Corpse Reviver No. 2", s:"corpse-reviver-2", c:"DAYuzOZv4S2", m:"Skyl glasset med absint, ryst resten med is, si i coupe.", i:[
+   ["2 cl","Gin","gin"],["2 cl","Lillet Blanc","lillet"],["2 cl","Cointreau","orangeliq"],
+   ["2 cl","Lemon juice","lemon"],["","Absinthe (skyl)","absinthe"]]},
+ {n:"French 75", s:"french-75", c:"DOt31ookpOY", m:"Ryst alt undtagen vinen, dobbeltsi i coupe, top med brut.", i:[
+   ["6 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["1,5 cl","Simple syrup","simple"],
+   ["","Sparkling wine","sparkling"]]},
+ {n:"Chin Up", s:"chin-up", c:"DUglobfkp2J", m:"Rør med is, si i coupe, pynt med agurk.", i:[
+   ["6 cl","Gin","gin"],["1,5 cl","Dry vermouth","dryvermouth"],["1,5 cl","Cynar","cynar"],
+   ["","Cucumber wheel","cucumber",1]]},
+ {n:"The Clover Kiss", s:"clover-kiss", x:1, m:"Mudl hindbærrene, tilsæt resten, tør-ryst, ryst med is, dobbeltsi i kold coupe. Pynt med mynteblad.", i:[
+   ["3 cl","Gin (Hendrick's)","gin"],["2 cl","Cointreau","orangeliq"],["2 cl","Lemon juice","lemon"],
+   ["1,5 cl","Sugar cane syrup","simple"],["3 cl","Egg white","eggwhite"],["10 stk","Raspberries","raspberry"],["1 blad","Mint","mint",1]]},
+ {n:"White Linen (Barfly)", s:"white-linen-barfly", c:"CyvcBYQLTlF", m:"Mudl agurk, ryst med is, si i highball, top med soda.", i:[
+   ["4,5 cl","Gin (Hendrick's)","gin"],["3 cl","Lemon juice","lemon"],["1,5 cl","Simple syrup","simple"],
+   ["1,5 cl","St-Germain","elderflower"],["3 skiver","Cucumber","cucumber"],["","Soda water","soda"]]},
+ {n:"Water Lily", s:"water-lily", c:"DZlz5mcCIHy", m:"Ryst med is, si i kold coupe.", i:[
+   ["2 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["2 cl","Cointreau","orangeliq"],
+   ["2 cl","Crème de violette","violette"],["2 dråber","Saline","saline",1]]},
+
+ /* ---------- Whisky & bourbon ---------- */
+ {n:"Godfather", k:"Whisky & bourbon", s:"godfather", c:"DBwzuq_PCWU", m:"Rør med is i tumbler over stor isterning.", i:[
+   ["3 cl","Laphroaig (islay)","whiskey"],["3 cl","Disaronno","amaretto"],
+   ["3 dashes","Angostura bitters","angostura"]]},
+ {n:"Tangerine Sour", k:"Whisky & bourbon", s:"tangerine-sour", c:"DEqBcOQMqOJ", m:"Mudl mandarinen, tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["1 hel","Tangerine","tangerine"],["4,5 cl","Rye whiskey","whiskey"],
+   ["2 cl","Napoleon liqueur","orangeliq"],["2 cl","Lemon juice","lemon"],
+   ["2 cl","Egg white (el. aquafaba)","eggwhite"],["3 dashes","Aromatic bitters","angostura"]]},
+ {n:"Blinker", k:"Whisky & bourbon", s:"blinker", c:"DEsWH7iRkNJ", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["6 cl","Rye whiskey","whiskey"],["3 cl","Grapefruit juice","grapefruit"],
+   ["1,5 cl","Grenadine","grenadine"]]},
+ {n:"New York Sour", k:"Whisky & bourbon", s:"new-york-sour-float", c:"DGI1KVMsnqU", m:"Ryst med is, si over frisk is, flyd rødvinen ovenpå over en ske.", i:[
+   ["6 cl","Bourbon / rye","whiskey"],["2,5 cl","Lemon juice","lemon"],
+   ["1,5 cl","Simple syrup","simple"],["1,5 cl","Red wine (float)","redwine"]]},
+ {n:"New York Sour (c. 1880)", k:"Whisky & bourbon", s:"new-york-sour", c:"DHL5r3LRj16", m:"Tør-ryst, ryst med is, finsi over isterning, flyd rødvinen ovenpå.", i:[
+   ["6 cl","Whiskey","whiskey"],["2 cl","Lemon juice","lemon"],["2 cl","Simple syrup","simple"],
+   ["1,5 cl","Egg white (valgfri)","eggwhite",1],["1,5 cl","Dry red wine (float)","redwine"]]},
+ {n:"Spring Pearing", k:"Whisky & bourbon", s:"spring-pearing", c:"DGiw-RNJqKm", m:"Tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["3 cl","Bourbon","whiskey"],["3 cl","Pear brandy","pearbrandy"],
+   ["1,5 cl","Cinnamon honey syrup","cinnamonhoney"],["2 cl","Lemon juice","lemon"],
+   ["","Egg white","eggwhite"]]},
+ {n:"Wicked Behavior", k:"Whisky & bourbon", s:"wicked-behavior", c:"DEvKlFXSzS3", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["4,5 cl","Bourbon","whiskey"],["0,75 cl","Aperol","aperol"],
+   ["0,75 cl","Elderflower liqueur","elderflower"],["2 cl","Pineapple juice","pineapple"],
+   ["0,75 cl","Lemon juice","lemon"],["0,75 cl","Honey syrup","honey"]]},
+ {n:"Elder Fashion", k:"Whisky & bourbon", s:"elder-fashion", c:"DH_Mi4lO-uP", m:"Rør med is, si over stor isterning, pres appelsinskal over.", i:[
+   ["6 cl","London Dry gin","gin"],["1,5 cl","St-Germain","elderflower"],
+   ["3 dashes","Orange bitters","orangebitters"]]},
+ {n:"Gold Rush", k:"Whisky & bourbon", s:"gold-rush", c:"DIXDdItvhBa", m:"Ryst med is, si over stor isterning.", i:[
+   ["6 cl","Bourbon","whiskey"],["2,5 cl","Lemon juice","lemon"],
+   ["2,5 cl","Honey syrup","honey"]]},
+ {n:"Kentucky Maid", k:"Whisky & bourbon", s:"kentucky-maid", c:"DJH7vzRhmYb", m:"Mudl agurk og mynte, ryst med is, dobbeltsi over knust is.", i:[
+   ["6 cl","Bourbon","whiskey"],["3 cl","Lime juice","lime"],["2 cl","Simple syrup","simple"],
+   ["8 blade","Mint","mint"],["2 skiver","Cucumber","cucumber"]]},
+ {n:"Suffering Bastard (moderne)", k:"Whisky & bourbon", s:"suffering-bastard-modern", c:"DIg1Aq7NLh4", m:"Ryst alt undtagen sodavanden, si over is, top med ginger ale.", i:[
+   ["3 cl","Bhakta 1928 brandy","brandy"],["3 cl","Gin","gin"],["1,5 cl","Lime juice","lime"],
+   ["2 dashes","Angostura bitters","angostura"],["12 cl","Ginger ale","gingerale"]]},
+ {n:"Suffering Bastard", k:"Whisky & bourbon", s:"suffering-bastard", c:"DG0UW6JMtu0", m:"Ryst alt undtagen ginger beer, si over is, top op.", i:[
+   ["3 cl","Bourbon","whiskey"],["3 cl","Dry gin","gin"],["1,5 cl","Lime juice","lime"],
+   ["2 dashes","Aromatic bitters","angostura"],["","Ginger beer","gingerbeer"]]},
+ {n:"Kentucky Buck", k:"Whisky & bourbon", s:"kentucky-buck", c:"DIZI7zrKrP4", o:1, a:"10–12", m:"Mudl jordbær, ryst med resten, si over is, top med ginger beer.", i:[
+   ["6 cl", "Bourbon", "whiskey"],["2,25 cl", "Lemon juice", "lemon"],["1,5 cl", "Simple syrup", "simple"],["2 dashes", "Angostura bitters", "angostura"],["2 stk", "Strawberries", "strawberry"],["10 cl", "Ginger beer", "gingerbeer"]]},
+ {n:"Bourbon Lemonade", k:"Whisky & bourbon", s:"bourbon-lemonade", c:"DJ4ERhDOt1Q", m:"Ryst med is, si over frisk is, top med danskvand.", i:[
+   ["6 cl","Bourbon","whiskey"],["3 cl","Lemon juice","lemon"],["3 cl","Simple syrup","simple"],
+   ["3–9 cl","Soda water","soda"]]},
+ {n:"Blackberry Smash", k:"Whisky & bourbon", s:"blackberry-smash", c:"DLPj7Tsxwnb", m:"Mudl brombær og mynte, ryst med is, dobbeltsi over knust is.", i:[
+   ["6 cl","Bourbon","whiskey"],["3 cl","Lemon juice","lemon"],["2 cl","Simple syrup","simple"],
+   ["3–4 stk","Blackberries","blackberry"],["8–10 blade","Mint","mint"]]},
+ {n:"Brazilian Lemonade", k:"Whisky & bourbon", s:"brazilian-lemonade", c:"DKuj-cJxDQc", m:"Blend lime, vand og cream of coconut, si, rør rommen i, servér over is.", i:[
+   ["2 stk","Limes, i kvarte","lime"],["12 cl","Vand","water"],["6 cl","Light rum","rum"],
+   ["2–3 spsk","Cream of coconut","coconutcream"],["","Mint","mint",1]]},
+ {n:"The Stark", k:"Whisky & bourbon", s:"the-stark", c:"DNBqSSWyPJd", m:"Ryst med is, si over stor isterning, flyd Angostura ovenpå.", i:[
+   ["4,5 cl","Bourbon","whiskey"],["2 cl","Yellow Chartreuse","chartreuse"],
+   ["1,5 cl","Lemon juice","lemon"],["1,5 cl","Honey syrup (3:1)","honey"],
+   ["","Angostura (float)","angostura"]]},
+ {n:"Into the Orchard", k:"Whisky & bourbon", s:"into-the-orchard", c:"DAq0zXvP-ed", m:"Ryst med is, dobbeltsi i coupe, pynt med æble.", i:[
+   ["3 cl","Bourbon / rye","whiskey"],["3 cl","Apple jack brandy","applebrandy"],
+   ["2 cl","Apple juice / cider","applejuice"],["1,5 cl","Lemon juice","lemon"],
+   ["2 cl","Honey syrup (2:1)","honey"],["","Angostura bitters","angostura"]]},
+ {n:"Whiskey Smash", k:"Whisky & bourbon", s:"whiskey-smash", c:"DTieY5TAsxy", m:"Mudl citronbåde og mynte, ryst med is, dobbeltsi over knust is.", i:[
+   ["6 cl","Bourbon","whiskey"],["2 cl","Simple syrup","simple"],
+   ["3 både","Lemon wedges","lemon"],["1 håndfuld","Mint","mint"],
+   ["2 dråber","Saline","saline",1]]},
+ {n:"Jameson & Ginger", k:"Whisky & bourbon", s:"jameson-ginger", c:"DT0Xc6rAkGW", m:"Byg i højt glas med is, top med danskvand.", i:[
+   ["4,5 cl","Jameson","whiskey"],["1,5 cl","Lime juice","lime"],
+   ["1,5 cl","Ginger syrup","ginger"],["","Soda water","soda"]]},
+ {n:"Copa De Oro", k:"Whisky & bourbon", s:"copa-de-oro", c:"DXO2QjcBVz_", m:"Ryst med is, si over frisk is.", i:[
+   ["6 cl","Blanco tequila","tequila"],["2 cl","Lemon juice","lemon"],
+   ["2 cl","Honey syrup","honey"],["3 dashes","Hot sauce","hotsauce"],
+   ["1 knivspids","Salt","salt"]]},
+ {n:"Mint Julep", k:"Whisky & bourbon", s:"mint-julep", c:"DX2lMWgykkc", m:"Mudl mynten i siruppen, fyld med knust is, rør bourbonen i, pynt med mynte.", i:[
+   ["6 cl","Bourbon (90–100 proof)","whiskey"],["1 cl","Rich simple syrup","simple"],
+   ["10 blade","Mint","mint"]]},
+ {n:"Red Raider", k:"Whisky & bourbon", s:"red-raider", c:"DYr0pzJpsTI", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["4,5 cl","Bourbon","whiskey"],["1,5 cl","Cointreau","orangeliq"],
+   ["1,5 cl","Grenadine","grenadine"],["2 cl","Lemon juice","lemon"]]},
+ {n:"Cold Whiskey Punch", k:"Whisky & bourbon", s:"cold-whiskey-punch", c:"DgK30JDvZOJ", m:"Whip-ryst kort med lidt pebble-is, hæld det hele (uden at si) i et double old fashioned-glas med frosne citronskiver. Fra @theeducatedbarfly.", i:[
+   ["6 cl","Bourbon","whiskey"],["2,25 cl","Lemon juice","lemon"],
+   ["2,25 cl","Demerara syrup","demerara"],["","Frozen lemon wheels","lemon",1]]},
+
+ /* ---------- Rom & tiki ---------- */
+ {n:"Strawberry Mai-Zipan", k:"Rom & tiki", s:"strawberry-mai-zipan", c:"DAgJfa5Mfz5", m:"Mudl jordbærrene, ryst med is, dobbeltsi over knust is.", i:[
+   ["6 cl","Aged rum","rum"],["1,5 cl","Amaretto","amaretto"],["3 stk","Strawberries","strawberry"],
+   ["3 cl","Lime juice","lime"],["1,25 cl","Orgeat","orgeat"]]},
+ {n:"NYE Rum Punch", k:"Rom & tiki", s:"nye-rum-punch", c:"DEFqF-pIQFm", m:"Rør med is, si over frisk is, top med prosecco. (Regnet ned fra kande til ca. 10.)", i:[
+   ["3 cl","Rum","rum"],["4,5 cl","Pineapple juice","pineapple"],["1,5 cl","Orange juice","orangejuice"],
+   ["1 cl","Lime juice","lime"],["1 cl","Grenadine","grenadine"],["","Prosecco","sparkling"]]},
+ {n:"Hemingway Special", k:"Rom & tiki", s:"hemingway-special", c:"DEGgtJsOQYK", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["6 cl","White rum","rum"],["2 cl","Lime juice","lime"],["1,5 cl","Grapefruit juice","grapefruit"],
+   ["1,5 cl","Maraschino","maraschino"],["0,75 cl","Simple syrup (2:1)","simple"]]},
+ {n:"Caipirinha", k:"Rom & tiki", s:"caipirinha", c:"DEhtUsKIxlh", m:"Mudl lime og sukker i glasset, fyld med knust is, rør cachaçaen i.", i:[
+   ["6 cl","Cachaça","cachaca"],["1 stk","Lime, i både","lime"],["2 bsk","Cane sugar","sugar"]]},
+ {n:"Coquito", g:"lav", k:"Rom & tiki", s:"coquito", c:"DEQCN3EO76y", m:"Ryst hårdt med is, si i glas, kanel på toppen. (Regnet ned fra batch til ca. 12 – laves helst i batch.)", i:[
+   ["3,5 cl","Coconut cream","coconutcream"],["3 cl","Evaporated milk","condensedmilk"],
+   ["2,5 cl","Condensed milk","condensedmilk"],["1,5 cl","White rum","rum"],
+   ["0,5 cl","Coconut water","coconutwater"],["1 dråbe","Vanilla extract","vanilla"],
+   ["1 knivspids","Kanel + muskat","spice"]]},
+ {n:"Fog Cutter", k:"Rom & tiki", s:"fog-cutter", c:"DE2tEupvqaa", m:"Ryst med is, hæld i højt glas med knust is.", i:[
+   ["6 cl","Lime juice","lime"],["3 cl","Gin","gin"],["3 cl","Aged rum","rum"],
+   ["3 cl","Cognac","brandy"],["3 cl","Orgeat","orgeat"],["1,5 cl","East India sherry","fino"],
+   ["1,5 cl","Curaçao","orangeliq"],["1,5 cl","Simple syrup","simple"]]},
+ {n:"Tiki Bitter Word", k:"Rom & tiki", s:"tiki-bitter-word", c:"DENhzeSMLC5", m:"Ryst med is, dobbeltsi over stor isterning.", i:[
+   ["2 cl","Gin","gin"],["2 cl","Green Chartreuse","chartreusev"],["2 cl","Campari","campari"],
+   ["2 cl","Lime juice","lime"],["2 cl","Orgeat","orgeat"]]},
+ {n:"Army & Navy", k:"Rom & tiki", s:"army-navy", c:"DFVPmJwOqDg", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["6 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],["2 cl","Orgeat","orgeat"],
+   ["2 dashes","Angostura bitters","angostura"],["5 dråber","Saline","saline",1]]},
+ {n:"Mai Tai", k:"Rom & tiki", s:"mai-tai", c:"DFtaFmIShPo", m:"Ryst med knust is, hæld alt i glasset, pynt med mynte.", i:[
+   ["3 cl","Aged rum","rum"],["3 cl","Jamaican rum","rum"],["2 cl","Orange liqueur","orangeliq"],
+   ["3 cl","Lime juice","lime"],["1,5 cl","Orgeat","orgeat"],["0,75 cl","Rich cane syrup","simple"],
+   ["","Mint","mint",1]]},
+ {n:"B*tch Slap", k:"Rom & tiki", s:"bitch-slap", c:"DEgC-5qPrvv", m:"Byg i højt glas med is, top med Sprite.", i:[
+   ["3 cl","Vodka","vodka"],["3 cl","Gin","gin"],["3 cl","White rum","rum"],
+   ["6 cl","Lemonade","lemonade"],["","Sprite","lemonade"]]},
+ {n:"Painkiller", k:"Rom & tiki", s:"painkiller", c:"DHB9u_zSspI", m:"Ryst med is, hæld over knust is, revet muskat på toppen.", i:[
+   ["6 cl","Pusser's rum","rum"],["12 cl","Pineapple juice","pineapple"],
+   ["3 cl","Orange juice","orangejuice"],["3 cl","Cream of coconut","coconutcream"]]},
+ {n:"Trinidad Sour", k:"Rom & tiki", s:"trinidad-sour", c:"DGdiSsNx03Z", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["4,5 cl","Angostura bitters","angostura"],["1,5 cl","Rye whiskey","whiskey"],
+   ["3 cl","Orgeat","orgeat"],["2 cl","Lemon juice","lemon"]]},
+ {n:"Mai Tai (hurtig)", k:"Rom & tiki", s:"mai-tai-quick", c:"DG60xkESL9c", m:"Ryst med is, hæld over knust is.", i:[
+   ["6 cl","Rum","rum"],["3 cl","Lime juice","lime"],["1,5 cl","Curaçao","orangeliq"],
+   ["0,75 cl","Orgeat","orgeat"],["0,75 cl","Simple syrup (2:1)","simple"]]},
+ {n:"Between the Sheets", k:"Rom & tiki", s:"between-the-sheets", c:"C6H5J3RMXPj", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["2 cl","Aged rum","rum"],["2 cl","Cognac","brandy"],["3 cl","Cointreau","orangeliq"],
+   ["1,5 cl","Lemon juice","lemon"]]},
+ {n:"Pineapple & Vanilla Rum Sour", g:"coupe", k:"Rom & tiki", s:"pineapple-vanilla-rum-sour", c:"DIEUI_joQlN", m:"Tør-ryst, ryst med is, dobbeltsi i glas.", i:[
+   ["4,5 cl","Aged rum","rum"],["3 cl","Licor 43","licor43"],["3 cl","Pineapple juice","pineapple"],
+   ["2 cl","Lemon juice","lemon"],["0,75 cl","Vanilla syrup","vanillasyrup"],
+   ["","Egg white","eggwhite"]]},
+ {n:"Lemon Beat", k:"Rom & tiki", s:"lemon-beat", c:"DKffzXnT6l3", m:"Ryst med is, si over frisk is.", i:[
+   ["6 cl","Cachaça","cachaca"],["3 cl","Lemon juice","lemon"],
+   ["1,5 cl","Honey syrup (2:1)","honey"]]},
+ {n:"Mai Tai (Martin Cate)", k:"Rom & tiki", s:"mai-tai-martin-cate", c:"CtG_oPAOJFT", m:"Ryst med knust is, hæld alt i glasset, pynt med limeskal og mynte.", i:[
+   ["6 cl","Blended aged rum","rum"],["1,5 cl","Dry curaçao","orangeliq"],["1,5 cl","Orgeat","orgeat"],
+   ["0,75 cl","Rich simple syrup","simple"],["2 cl","Lime juice","lime"],["","Mint","mint",1]]},
+ {n:"Chicago Fizz", k:"Rom & tiki", s:"chicago-fizz", c:"DNTPmRfRPnV", o:1, m:"Tør-ryst, ryst med is, si i højt glas, top med danskvand.", i:[
+   ["3 cl", "Rum", "rum"],["3 cl", "Port wine", "port"],["2 cl", "Lemon juice", "lemon"],["2 cl", "Simple syrup", "simple"],["3 cl", "Aquafaba (el. æggehvide)", "eggwhite"],["", "Soda water (top)", "soda"]]},
+ {n:"Surfer on Acid", k:"Rom & tiki", s:"surfer-on-acid", c:"DNi22nOR48e", m:"Ryst med is, si i shot- eller lowball-glas.", i:[
+   ["3 cl","Jägermeister","jager"],["3 cl","Coconut rum","coconutrum"],
+   ["3 cl","Pineapple juice","pineapple"]]},
+ {n:"Melon Daiquiri", k:"Rom & tiki", s:"melon-daiquiri", c:"C17_AcdrRkw", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["6 cl","Jamaican rum","rum"],["2 cl","Midori","midori"],["2 cl","Lime juice","lime"],
+   ["0,75 cl","Simple syrup","simple"],["2 dråber","Saline","saline",1]]},
+ {n:"Canchánchara", k:"Rom & tiki", s:"canchanchara", c:"DTsx5QXgjlm", m:"Ryst med is, si over frisk is, skvæt danskvand.", i:[
+   ["4,5 cl","White rum","rum"],["3 cl","Lime juice","lime"],["2 cl","Honey syrup (1:1)","honey"],
+   ["","Soda water","soda"],["2 dråber","Saline","saline",1]]},
+ {n:"Santes Dwynwen", k:"Rom & tiki", s:"santes-dwynwen", c:"DT8Sh0RDIZZ", m:"Mudl jordbær, tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["5 cl","Spiced rum","rum"],["2 stk","Strawberries","strawberry"],
+   ["1,25 cl","Strawberry liqueur","strawberryliq"],["2,5 cl","Lemon juice","lemon"],
+   ["1,25 cl","Vanilla syrup","vanillasyrup"],["","Egg white","eggwhite"]]},
+ {n:"Change of Address", k:"Rom & tiki", s:"change-of-address", c:"DTtR2QdAbwb", m:"Byg i højt glas med is, top med cola.", i:[
+   ["6 cl","Jamaican rum","rum"],["1,5 cl","Maple syrup","maple"],["1,5 cl","Lemon juice","lemon"],
+   ["1 skvæt","Soy sauce","soysauce"],["12 cl","Coke","cola"]]},
+ {n:"Caribeño", k:"Rom & tiki", s:"caribeno", c:"DUbIBcNgvIt", m:"Byg i højt glas med is og rør kort.", i:[
+   ["4,5 cl","Light rum","rum"],["0,75 cl","Lime juice","lime"],["0,75 cl","Rich simple syrup","simple"],
+   ["12 cl","Coconut water","coconutwater"],["2 dråber","Saline","saline",1]]},
+ {n:"Hemingway Sour", k:"Rom & tiki", s:"hemingway-sour", c:"C8FGk9ouLLt", m:"Tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["6 cl","White rum","rum"],["1,5 cl","Maraschino","maraschino"],["2 cl","Lime juice","lime"],
+   ["1,5 cl","Grapefruit juice","grapefruit"],["1,5 cl","Simple syrup","simple"],
+   ["","Egg white","eggwhite"]]},
+ {n:"Mai Tai (klassisk)", k:"Rom & tiki", s:"mai-tai-classic", c:"DZq1s-uCfsc", m:"Ryst med knust is, hæld alt i glasset.", i:[
+   ["4,5 cl","Aged rum","rum"],["2 cl","Dry curaçao","orangeliq"],["2 cl","Lime juice","lime"],
+   ["1,5 cl","Orgeat","orgeat"],["2 dråber","Saline","saline",1]]},
+ {n:"Mai Tai (The Workbench)", k:"Rom & tiki", s:"mai-tai-workbench", c:"DfnstDlPt1e", m:"Ryst med is, si over knust is, pynt med lime og mynte (\"oasis\"). Fra @theworkbench.bar.", i:[
+   ["2,25 cl","Jamaican pot still rum","rum"],["2,25 cl","Overproof rum","rum"],["2,25 cl","Blended rum","rum"],
+   ["1,5 cl","Amaretto","amaretto"],["1,5 cl","Dry curaçao","orangeliq"],["0,25 cl","Crème de menthe","cremedementhe"],
+   ["2 dashes","Absinthe","absinthe"],["2,25 cl","Lime juice","lime"],["1,5 cl","Orgeat","orgeat"],
+   ["0,75 cl","Rich demerara syrup (2:1)","demerara"],["","Lime + mint","mint",1]]},
+ {n:"Thai Tea Rum", k:"Rom & tiki", s:"thai-tea-rum", c:"DZsb0OTJcEX", m:"Ryst med is, si over frisk is, skvæt lime.", i:[
+   ["18 cl","Thai tea","tea"],["4,5 cl","White rum","rum"],
+   ["2 cl","Condensed + evaporated milk","condensedmilk"],["1 skvæt","Lime juice","lime"]]},
+ {n:"Miami Vice", v:{c:"#f6f0e2", c2:"#e04a58", c2y:66, ice:"none", gar:["lime"]}, g:"hoej", d:3, k:"Rom & tiki", s:"miami-vice", c:"DZp0Pd1ojKo", m:"Blend de to halvdele hver for sig, hæld daiquirien i først, så piña colada'en ovenpå.", i:[
+   ["5 + 5 cl","White rum","rum"],["5 stk","Strawberries","strawberry"],
+   ["2,5 cl","Lime juice (daiquiri)","lime"],["2 cl","Simple syrup","simple"],
+   ["1 kop","Frozen pineapple","pineapplefruit"],["2,5 cl","Pineapple juice","pineapple"],
+   ["2,5 cl","Cream of coconut","coconutcream"],["1,25 cl","Lime juice (colada)","lime"]]},
+
+ /* ---------- Tequila & mezcal ---------- */
+ {n:"Frankenstein Shot", k:"Tequila & mezcal", s:"frankenstein-shot", c:"DBonsijIIRy", m:"Ryst med is, si i shotglas.", i:[
+   ["4,5 cl","Tequila","tequila"],["1,5 cl","Midori","midori"],["0,75 cl","Lime juice","lime"]]},
+ {n:"Ginger Margarita", g:"lav", k:"Tequila & mezcal", s:"ginger-margarita", c:"DCbtm0UMPbG", m:"Ryst med is, si i salt-randet glas. Sirup: kog 120 g ingefær, 200 g sukker, 25 cl vand.", i:[
+   ["3 cl","Blanco tequila","tequila"],["1,5 cl","Lime juice","lime"],["1,5 cl","Ginger syrup","ginger"],
+   ["0,75 cl","Cointreau","orangeliq"],["","Fresh ginger","freshginger",1]]},
+ {n:"Cantarito", k:"Tequila & mezcal", s:"cantarito", c:"DGWAuLgShmh", m:"Byg i lerkrus med is, top med grapefrugtsoda, Tajín på kanten.", i:[
+   ["6 cl","Reposado tequila","tequila"],["2,25 cl","Grapefruit juice","grapefruit"],
+   ["2,25 cl","Orange juice","orangejuice"],["1,5 cl","Lime juice","lime"],
+   ["7,5 cl","Ting / Squirt","grapefruitsoda"],["1 knivspids","Salt","salt"]]},
+ {n:"Jagerita", k:"Tequila & mezcal", s:"jagerita", c:"DEXBaxSzyha", m:"Ryst med is, si i coupe.", i:[
+   ["6 cl","Jägermeister","jager"],["3 cl","Triple sec","orangeliq"],["3 cl","Lime juice","lime"],
+   ["1,5 cl","Simple syrup","simple"]]},
+ {n:"Rosalita", k:"Tequila & mezcal", s:"rosalita", c:"DKuyjDzSwWN", m:"Ryst med is, si over knust is.", i:[
+   ["6 cl","Reposado tequila","tequila"],["1,5 cl","Amaro Montenegro","amaro"],
+   ["2,25 cl","Lime juice","lime"],["2,25 cl","Agave syrup","agave"],["1 dash","Saline","saline",1]]},
+ {n:"Margarita", k:"Tequila & mezcal", s:"margarita", c:"DX7dUSDSy4V", m:"Ryst med is, si over frisk is.", i:[
+   ["4,5 cl","Blanco tequila","tequila"],["3 cl","Lime juice","lime"],
+   ["1,5 cl","Orange liqueur","orangeliq"],["1 cl","Agave syrup","agave"],["1 dash","Saline","saline",1]]},
+ {n:"Something Tequila", k:"Tequila & mezcal", s:"something-tequila", c:"DX4QCKsR3dw", m:"Ryst med is, si over frisk is i højt glas.", i:[
+   ["9 cl","Tequila","tequila"],["3 cl","Lime juice","lime"],["3 cl","Orange juice","orangejuice"],
+   ["3 cl","Pineapple juice","pineapple"],["3 cl","Simple syrup","simple"],
+   ["1,5 cl","Passion fruit syrup","passionfruit"]]},
+
+ /* ---------- Vodka, vin & øvrige ---------- */
+ {n:"Champagne Cocktail", g:"flute", k:"Vodka, vin & øvrige", s:"champagne-cocktail", c:"DEVEY9etAjB", m:"Sukkerknald med bitters i glasset, cognac i, top med champagne.", i:[
+   ["1 stk","Sugar cube","sugar"],["","Angostura bitters","angostura"],
+   ["3 cl","Cognac (valgfri)","brandy",1],["","Champagne","sparkling"]]},
+ {n:"Manifest Sour", k:"Vodka, vin & øvrige", s:"manifest-sour", c:"DF-oYbzNXzB", m:"Tør-ryst, ryst med is, dobbeltsi i coupe, bitters på skummet.", i:[
+   ["6 cl","Jägermeister","jager"],["3 cl","Lemon juice","lemon"],["2 cl","Demerara syrup","demerara"],
+   ["","Egg white","eggwhite"],["","Aromatic bitters","angostura"]]},
+ {n:"Pisco-Midori Sour", k:"Vodka, vin & øvrige", s:"pisco-midori-sour", c:"C4duTh3rs7q", m:"Tør-ryst, ryst med is, dobbeltsi i coupe. (Navn står ikke i opslaget.)", i:[
+   ["2,25 cl","Pisco","pisco"],["3,75 cl","Midori","midori"],["1,5 cl","Lemon juice","lemon"],
+   ["1,5 cl","Yuzu juice","yuzu"],["1,5 cl","Simple syrup (2:1)","simple"],
+   ["1,5 cl","Egg white","eggwhite"],["2 dashes","Orange bitters","orangebitters"]]},
+ {n:"Midori Sour", k:"Vodka, vin & øvrige", s:"midori-sour", c:"CurXZhxs6MT", m:"Tør-ryst, ryst med is, si i coupe.", i:[
+   ["6 cl","Midori","midori"],["3 cl","Lime juice","lime"],["","Egg white","eggwhite"]]},
+ {n:"Pisco Sour", k:"Vodka, vin & øvrige", s:"pisco-sour", c:"DJW0pVmJeTv", m:"Tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["6 cl","Pisco","pisco"],["2,25 cl","Lemon + lime juice (50/50)","lemon"],
+   ["2,25 cl","Simple syrup","simple"],["","Egg white","eggwhite"]]},
+ {n:"Limoncello Sidecar", k:"Vodka, vin & øvrige", s:"limoncello-sidecar", c:"DKww4bJsJet", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["6 cl","Brandy","brandy"],["2,25 cl","Lemon juice","lemon"],["1,5 cl","Limoncello","limoncello"],
+   ["0,75 cl","Simple syrup","simple"]]},
+ {n:"Roots & Rituals", k:"Vodka, vin & øvrige", s:"roots-rituals", c:"DKrg4VMRbmA", m:"Ryst med is, dobbeltsi i coupe, skvæt cold brew ovenpå.", i:[
+   ["3 cl","Gin","gin"],["3 cl","Limoncello","limoncello"],["1,5 cl","Amaretto","amaretto"],
+   ["1,5 cl","Lemon juice","lemon"],["1,5 cl","Rosemary syrup","rosemarysyrup"],
+   ["1 skvæt","Cold brew","coldbrew",1]]},
+ {n:"Beericano", k:"Vodka, vin & øvrige", s:"beer-americano", c:"DKZwGDctqlU", o:1, m:"Skum øllen, bland og rør rundt over is.", i:[
+   ["1,5 cl", "Campari", "campari"],["3 cl", "Sweet vermouth", "sweetvermouth"],["6 cl", "Lager (skummet)", "beer"]]},
+ {n:"Enzoni Royale", k:"Vodka, vin & øvrige", s:"enzoni-royale", c:"DA-yIo3PLr8", m:"Mudl druer, ryst med resten, si over is, top med champagne.", i:[
+   ["3 cl","Gin","gin"],["3 cl","Campari","campari"],["2,25 cl","Lemon juice","lemon"],
+   ["1,5 cl","Simple syrup","simple"],["5–6 stk","Grapes","grapes"],["","Champagne","sparkling"]]},
+ {n:"Absinthe Suissesse", k:"Vodka, vin & øvrige", s:"absinthe-suissesse", c:"C2Z5kKNrOf4", m:"Tør-ryst, ryst med is, si i coupe. (Fløde: opslaget siger både 1 oz og 15 ml — usikkert.)", i:[
+   ["4,5 cl","Absinthe","absinthe"],["1,5 cl","Crème de menthe","cremedementhe"],
+   ["0,75 cl","Orgeat","orgeat"],["1,5–3 cl","Heavy cream","cream"],["","Egg white","eggwhite"]]},
+ {n:"Apple Pie Martini", k:"Vodka, vin & øvrige", s:"apple-pie-martini", c:"DO1Am44EecR", m:"Kantsukker i kanelsukker, ryst alt med is, si i coupe.", i:[
+   ["6 cl","Vodka","vodka"],["4,5 cl","Apple cider","applejuice"],["1,5 cl","Amaretto","amaretto"],
+   ["1,5 cl","Heavy cream","cream"],["1,5 cl","Vanilla syrup","vanillasyrup"],
+   ["1 knivspids","Cinnamon","spice",1]]},
+ {n:"Midori Sour (vodka)", k:"Vodka, vin & øvrige", s:"midori-sour-vodka", c:"CyBDcAvMS8T", m:"Ryst med is, si i coupe.", i:[
+   ["3 cl","Midori","midori"],["3 cl","Vodka","vodka"],["2,25 cl","Lemon juice","lemon"]]},
+ {n:"Old Cuban", k:"Vodka, vin & øvrige", s:"old-cuban", c:"DSIoiEkkq44", m:"Mudl mynte, ryst med resten, dobbeltsi i coupe, top med champagne.", i:[
+   ["4,5 cl","Aged rum","rum"],["2,25 cl","Lime juice","lime"],["1,5 cl","Simple syrup","simple"],
+   ["2 dashes","Angostura bitters","angostura"],["6–8 blade","Mint","mint"],
+   ["3–6 cl","Champagne","sparkling"]]},
+ {n:"Applejack Sour", k:"Vodka, vin & øvrige", s:"applejack-sour", c:"DTVr34KD5Kn", m:"Tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["6 cl","Applejack brandy","applebrandy"],["2,25 cl","Lemon juice","lemon"],
+   ["2,25 cl","Simple syrup","simple"],["","Egg white","eggwhite"],["2 dråber","Saline","saline",1]]},
+ {n:"Japanese Drifter", k:"Vodka, vin & øvrige", s:"japanese-drifter", c:"DUIr6-okZjZ", m:"Tør-ryst, ryst med is, dobbeltsi i coupe, yuzu-pulver på toppen.", i:[
+   ["3 cl","Japanese gin","gin"],["3 cl","Midori","midori"],["1,5 cl","Yuzu ume liqueur","yuzuliq"],
+   ["1,5 cl","Bergamot liqueur","bergamotliq"],["","Egg white","eggwhite"]]},
+
+ /* ---------- Bitter & aperitivo ---------- */
+ {n:"Western Oasis", k:"Bitter & aperitivo", s:"western-oasis", c:"C-IwTAkOf24", m:"Ryst med én stor og én lille isterning for bedst skum, si i coupe.", i:[
+   ["4,5 cl","Rye whiskey","whiskey"],["4,5 cl","Pineapple juice","pineapple"],["3 cl","Aperol","aperol"],
+   ["2,25 cl","Lime juice","lime"]]},
+ {n:"Timberpoint Cooler", k:"Bitter & aperitivo", s:"timberpoint-cooler", c:"DB_X4LVyE8z", m:"Ryst med is, si i højt glas med is, top med danskvand, agurkeskive.", i:[
+   ["6 cl","Gin","gin"],["3 cl","Aperol","aperol"],["1,5 cl","Simple syrup","simple"],
+   ["2,25 cl","Lime juice","lime"],["","Soda water","soda"],["1 skive","Cucumber","cucumber",1]]},
+ {n:"Written Word", k:"Bitter & aperitivo", s:"written-word", c:"DCpWvJ8y-8D", m:"Ryst med is, dobbeltsi i coupe, kirsebær som pynt.", i:[
+   ["2,25 cl","Gin","gin"],["2,25 cl","Green Chartreuse","chartreusev"],["2,25 cl","Cointreau","orangeliq"],
+   ["2,25 cl","Lime juice","lime"]]},
+ {n:"Jungle Bird", k:"Bitter & aperitivo", s:"jungle-bird", c:"DDvHwNGv6Rg", m:"Ryst med is, si over frisk is.", i:[
+   ["4,5 cl","Aged rum","rum"],["4,5 cl","Pineapple juice","pineapple"],["1,5 cl","Campari","campari"],
+   ["1,5 cl","Lime juice","lime"],["1 cl","Simple syrup","simple"]]},
+ {n:"Love & Murder", k:"Bitter & aperitivo", s:"love-murder", c:"DEqNttAPtPE", o:1, a:"15–18", m:"Ryst med is, dobbeltsi i coupe. Evt. et par dråber Angostura ovenpå.", i:[
+   ["3 cl", "Green Chartreuse", "chartreusev"],["3 cl", "Aperol", "aperol"],["3 cl", "Lime juice", "lime"],["1,5 cl", "Simple syrup", "simple"],["", "Angostura bitters", "angostura", 1]]},
+ {n:"Floradora", k:"Bitter & aperitivo", s:"floradora", c:"DD11aekAyqK", m:"Ryst gin, lime og sirup med is, si i højt glas med is, top med ginger beer.", i:[
+   ["6 cl","Dry gin","gin"],["3 cl","Lime juice","lime"],["1,5 cl","Raspberry syrup","raspberrysyrup"],
+   ["","Ginger beer","gingerbeer"]]},
+ {n:"Mango Aperol Sour", k:"Bitter & aperitivo", s:"mango-aperol-sour", c:"C-SzLa0O3Ec", m:"Tør-ryst, ryst med is, dobbeltsi i vinglas.", i:[
+   ["4,5 cl","Aperol","aperol"],["2,25 cl","Vodka","vodka"],["2,25 cl","Mango purée","mango"],
+   ["2,25 cl","Lemon juice","lemon"],["0,75 cl","Simple syrup","simple"],["","Egg white","eggwhite"]]},
+ {n:"Green Eyes", k:"Bitter & aperitivo", s:"green-eyes", c:"DEsdBWwMMO7", m:"Tør-ryst, ryst med is, dobbeltsi i coupe eller over is.", i:[
+   ["4,5 cl","Gin","gin"],["2,25 cl","Green Chartreuse","chartreusev"],["2,25 cl","Lime juice","lime"],
+   ["1,5 cl","Simple syrup","simple"],["1,5 cl","Egg white","eggwhite"]]},
+ {n:"Pineaperol Daiquiri", k:"Bitter & aperitivo", s:"pineaperol-daiquiri", c:"DFAZ44eMHht", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["4,5 cl","Rum","rum"],["1,5 cl","Aperol","aperol"],["3 cl","Pineapple juice","pineapple"],
+   ["1,5 cl","Lime juice","lime"],["1,5 cl","Simple syrup","simple"]]},
+ {n:"The Last Laugh", k:"Bitter & aperitivo", s:"last-laugh", c:"DEQOCnivMqH", m:"Ryst med is, dobbeltsi i coupe, top med cava.", i:[
+   ["2,25 cl","Gin","gin"],["2,25 cl","Green Chartreuse","chartreusev"],["2,25 cl","Maraschino","maraschino"],
+   ["2,25 cl","Lime juice","lime"],["3–6 cl","Cava","sparkling"]]},
+ {n:"Frozen Aperol Spritz", g:"vin", k:"Bitter & aperitivo", s:"frozen-aperol-spritz", c:"DFSexF6oDR6", m:"Blend alt med is til slush.", i:[
+   ["6 cl","Aperol","aperol"],["6 cl","Orange juice","orangejuice"],["9 cl","Prosecco","sparkling"]]},
+ {n:"Rum & Cola (champagne)", g:"vin", k:"Bitter & aperitivo", s:"rum-cola", c:"DFqwrtAPwcA", m:"Rør rom, sirup, Fernet og bitters med is, top med champagne.", i:[
+   ["3 cl","White rum","rum"],["2,25 cl","Kola syrup","kolasyrup"],["½ tsk","Fernet-Branca","fernet"],
+   ["1 dash","Angostura bitters","angostura"],["15–18 cl","Champagne","sparkling"]]},
+ {n:"Almost Famous", k:"Bitter & aperitivo", s:"almost-famous", c:"DFBHsHuO3Xy", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["3 cl","Overproof Jamaican rum","rum"],["3 cl","Yellow Chartreuse","chartreusey"],["3 cl","Aperol","aperol"],
+   ["3 cl","Lime juice","lime"]]},
+ {n:"Industry Sour", k:"Bitter & aperitivo", s:"industry-sour", c:"DFgKgpePbxc", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["3 cl","Fernet-Branca","fernet"],["3 cl","Green Chartreuse","chartreusev"],["3 cl","Lime juice","lime"],
+   ["3 cl","Simple syrup (1:1)","simple"]]},
+ {n:"Spanish Monk", k:"Bitter & aperitivo", s:"spanish-monk", c:"DDt7-bXzYFn", m:"Tør-ryst, ryst med is, dobbeltsi i coupe.", i:[
+   ["4,5 cl","Gin","gin"],["1,5 cl","Green Chartreuse","chartreusev"],["2,25 cl","Lemon juice","lemon"],
+   ["1,5 cl","Simple syrup","simple"],["","Egg white","eggwhite"]]},
+ {n:"Mammoth Tusk", k:"Bitter & aperitivo", s:"mammoth-tusk", c:"DG4AwTiSpxl", m:"Ryst med is, hæld over knust is, Peychaud's bitters ovenpå.", i:[
+   ["4,5 cl","Rhum agricole","rum"],["2,25 cl","Green Chartreuse","chartreusev"],["1,5 cl","Falernum","falernum"],
+   ["3 cl","Lime juice","lime"],["2,25 cl","Pineapple juice","pineapple"],["1,5 cl","Orgeat","orgeat"],
+   ["1,5 cl","Passion fruit syrup","passionfruit"],["","Peychaud's bitters","peychaud"]]},
+ {n:"Bitter Giuseppe", k:"Bitter & aperitivo", s:"bitter-giuseppe", c:"DD2dOWePCBs", m:"Rør med is, si over stor isterning, pynt med citronskal.", i:[
+   ["6 cl","Cynar","cynar"],["3 cl","Sweet vermouth","sweetvermouth"],["0,75 cl","Lemon juice","lemon"],
+   ["6 dashes","Orange bitters","orangebitters"]]},
+ {n:"Crop Top", k:"Bitter & aperitivo", s:"crop-top", c:"DCC4mDVpnbg", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["2,25 cl","Gin","gin"],["2,25 cl","Amaro Montenegro","amaro"],["2,25 cl","Pamplemousse","pamplemousse"],
+   ["2,25 cl","Lemon juice","lemon"]]},
+ {n:"Enzoni", k:"Bitter & aperitivo", s:"enzoni", c:"DGn-1BovSpm", m:"Mudl druer, ryst med is, dobbeltsi over is.", i:[
+   ["3 cl","Gin","gin"],["3 cl","Campari","campari"],["1,5 cl","Simple syrup","simple"],
+   ["2,25 cl","Lemon juice","lemon"],["5 stk","Grapes","grapes"]]},
+ {n:"Bitter Italian", k:"Bitter & aperitivo", s:"bitter-italian", c:"DDo3h9VzZ0a", m:"Ryst med is, si over stor isterning, pynt med citronskal.", i:[
+   ["3,75 cl","Amaro CioCiaro","ciociaro"],["2,25 cl","Aperol","aperol"],["1,5 cl","Maraschino","maraschino"],
+   ["1,5 cl","Lemon juice","lemon"]]},
+ {n:"Mosquito", k:"Bitter & aperitivo", s:"mosquito", c:"DHNVjtxuTJj", m:"Ryst med is, dobbeltsi i coupe, pynt med citronskal.", i:[
+   ["3 cl","Mezcal","mezcal"],["3 cl","Campari","campari"],["3 cl","Ginger syrup","ginger"],
+   ["3 cl","Lemon juice","lemon"],["3 dråber","Saline","saline",1]]},
+ {n:"French Blonde", k:"Bitter & aperitivo", s:"french-blonde", c:"DHRrVLoSgpn", m:"Ryst med is, dobbeltsi i coupe, pynt med citronskal.", i:[
+   ["6 cl","Lillet","lillet"],["3 cl","Gin","gin"],["1,5 cl","Elderflower liqueur","elderflower"],
+   ["6 cl","Grapefruit juice","grapefruit"],["1 tsk","Lemon juice","lemon"]]},
+ {n:"High Five", k:"Bitter & aperitivo", s:"high-five", c:"DHJM3U6SV-O", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["4,5 cl","Gin","gin"],["3 cl","Grapefruit juice","grapefruit"],["1,5 cl","Lime juice","lime"],
+   ["1,5 cl","Simple syrup","simple"],["1,5 cl","Aperol","aperol"]]},
+ {n:"Fair & Warmer", k:"Bitter & aperitivo", s:"fair-warmer", c:"DGwhnc-yixI", m:"Rør med is, si i coupe.", i:[
+   ["6 cl","White rum","rum"],["1,5 cl","Sweet vermouth","sweetvermouth"],["1,5 cl","Orange curaçao","orangeliq"]]},
+ {n:"Intro to Aperol", k:"Bitter & aperitivo", s:"intro-to-aperol", c:"DGDyT6mRHuU", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["6 cl","Aperol","aperol"],["3 cl","Gin","gin"],["2 cl","Lemon juice","lemon"],
+   ["2 dashes","Angostura bitters","angostura"]]},
+ {n:"Chartreuse Swizzle", k:"Bitter & aperitivo", s:"chartreuse-swizzle", c:"DIOuWhjujpd", m:"Swizzl med knust is i højt glas.", i:[
+   ["4,5 cl","Green Chartreuse","chartreusev"],["3 cl","Pineapple juice","pineapple"],
+   ["2,25 cl","Lime juice","lime"],["1,5 cl","Velvet Falernum","falernum"]]},
+ {n:"Aperoltini", k:"Bitter & aperitivo", s:"aperoltini", c:"DKPjlfuo4Mf", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["3 cl","Aperol","aperol"],["4,5 cl","Gin","gin"],["1,5 cl","Lillet Blanc","lillet"],
+   ["3 cl","Lemon juice","lemon"],["1,5 cl","Simple syrup","simple"],["2 dashes","Orange bitters","orangebitters"]]},
+ {n:"Apple of My Rye", g:"hoej", k:"Bitter & aperitivo", s:"apple-of-my-rye", c:"DNYciI3Ry55", m:"Byg i glas med is, top med cider og højst 6 cl soda.", i:[
+   ["4,5 cl","Rye whiskey","whiskey"],["3 cl","Aperol","aperol"],["15 cl","Hard apple cider","applejuice"],
+   ["","Soda water","soda"]]},
+ {n:"Cacao Negroni", k:"Bitter & aperitivo", s:"cacao-negroni", c:"DNvceMyYkDY", m:"Rør med is, si over stor isterning.", i:[
+   ["2,25 cl","Pineapple rum","rum"],["2,25 cl","Campari","campari"],["1,5 cl","Mezcal","mezcal"],
+   ["1,5 cl","Sweet vermouth","sweetvermouth"],["3 dashes","Chocolate bitters","chocbitters"]]},
+ {n:"Jungle Bird (blackstrap)", k:"Bitter & aperitivo", s:"jungle-bird-blackstrap", c:"DN7DLx0EQFc", m:"Ryst med is, si over frisk is.", i:[
+   ["4,5 cl","Pineapple juice","pineapple"],["4,5 cl","Blackstrap rum","rum"],["2,25 cl","Campari","campari"],
+   ["1,5 cl","Lime juice","lime"],["1,5 cl","Demerara syrup","demerara"]]},
+ {n:"Gloria", k:"Bitter & aperitivo", s:"gloria", c:"DOEgyYZiahd", o:1, m:"Rør med is, si i coupe. Som en Negroni, bare lettere.", i:[
+   ["4 cl", "Gin", "gin"],["1,3 cl", "Campari", "campari"],["1,3 cl", "Cointreau", "orangeliq"],["1,3 cl", "Dry vermouth", "dryvermouth"]]},
+ {n:"Applejack Negroni", k:"Bitter & aperitivo", s:"applejack-negroni", c:"CFP7R11lxD3", m:"Rør med is, si over stor isterning.", i:[
+   ["3 cl","Applejack","applebrandy"],["2,25 cl","Sweet vermouth","sweetvermouth"],["2,25 cl","Campari","campari"]]},
+ {n:"Hanky Panky", k:"Bitter & aperitivo", s:"hanky-panky", c:"DPR7lPMgErG", m:"Rør med is, si i coupe, pynt med appelsinskal.", i:[
+   ["4,5 cl","Gin","gin"],["4,5 cl","Sweet vermouth","sweetvermouth"],["1,5 cl","Fernet-Branca","fernet"]]},
+ {n:"Italian Sunset", k:"Bitter & aperitivo", s:"italian-sunset", c:"DN0lLRG2GS3", m:"Ryst med is, si over is og top med danskvand og mynte.", i:[
+   ["4,5 cl","Gin","gin"],["2,25 cl","Aperol","aperol"],["3 cl","Lemon juice","lemon"],
+   ["1,5 cl","Simple syrup","simple"],["","Soda water","soda"],["","Mint","mint",1]]},
+ {n:"Death Flip", k:"Bitter & aperitivo", s:"death-flip", c:"DRAVmaVjwhq", m:"Tør-ryst, ryst med is, si i coupe, revet muskat på toppen.", i:[
+   ["3 cl","Blanco tequila","tequila"],["1,5 cl","Yellow Chartreuse","chartreusey"],["1,5 cl","Jägermeister","jager"],
+   ["1 bsk","Simple syrup","simple"],["1 stk","Whole egg","egg"],["","Nutmeg","spice",1]]},
+ {n:"Toronto", k:"Bitter & aperitivo", s:"toronto", c:"DRCoW_BjhcL", m:"Rør med is, si i coupe, pynt med appelsinskal.", i:[
+   ["6 cl","Rye whiskey","whiskey"],["0,75 cl","Fernet","fernet"],["1 bsk","Maple syrup","maple"],
+   ["2 dashes","Angostura bitters","angostura"]]},
+ {n:"Negroni, kind of", k:"Bitter & aperitivo", s:"negroni-kind-of", c:"DRXSpVNkUjC", m:"Rør med is, si over is, top med skum. Skum: 6 cl Campari, 6 cl OJ, 1 æggehvide, pisk.", i:[
+   ["2,25 cl","White rum","rum"],["2,25 cl","Gin","gin"],["4,5 cl","Sweet vermouth","sweetvermouth"],
+   ["6 cl","Campari (skum)","campari"],["6 cl","Orange juice (skum)","orangejuice"],["","Egg white (skum)","eggwhite"]]},
+ {n:"Rum Boulevardier", k:"Bitter & aperitivo", s:"rum-boulevardier", c:"DRvhC1MCenU", m:"Rør med is, si over stor isterning.", i:[
+   ["6 cl","Rum","rum"],["1,5 cl","Campari","campari"],["1,5 cl","Sweet vermouth","sweetvermouth"],
+   ["1,5 cl","Dry vermouth","dryvermouth"],["2 dashes","Chocolate bitters","chocbitters"],
+   ["2 dashes","Orange bitters","orangebitters"]]},
+ {n:"Barracuda", k:"Bitter & aperitivo", s:"barracuda", c:"DS2bLSSDxdI", m:"Ryst med is, dobbeltsi i coupe, pynt med appelsinskal. (Navn efter billedet.)", i:[
+   ["2,25 cl","Bourbon","whiskey"],["2,25 cl","Oloroso sherry","oloroso"],["2,25 cl","Aperol","aperol"],
+   ["2,25 cl","Lemon juice","lemon"],["1,5 cl","Simple syrup","simple"]]},
+ {n:"Bird is the Word", k:"Bitter & aperitivo", s:"bird-is-the-word", c:"DTGhbEzknOF", m:"Ryst med is, finsi i frossen coupe, ingen pynt.", i:[
+   ["2,25 cl","Fernet-Branca","fernet"],["2,25 cl","Green Chartreuse","chartreusev"],
+   ["2,25 cl","Maraschino","maraschino"],["2,25 cl","Lime juice","lime"]]},
+ {n:"Cariño", k:"Bitter & aperitivo", s:"carino", c:"CxGMxqiLF8y", m:"Tør-ryst, ryst med is, dobbeltsi i coupe, muskat på toppen.", i:[
+   ["5 cl","Aged rum","rum"],["0,5 cl","Yellow Chartreuse","chartreusey"],["2 cl","Vanilla syrup","vanillasyrup"],
+   ["1 cl","Lemon juice","lemon"],["3 cl","Greek yogurt","yogurt"]]},
+ {n:"Cocktail of Laughter and Forgetting", k:"Bitter & aperitivo", s:"laughter-forgetting", c:"DXJq6wMD_mg", m:"Ryst med is, si i coupe, dryp Angostura på toppen.", i:[
+   ["4,5 cl","Cynar","cynar"],["1,5 cl","Green Chartreuse","chartreusev"],["1,5 cl","Demerara syrup","demerara"],
+   ["2,25 cl","Lime juice","lime"],["14 dråber","Angostura bitters","angostura"]]},
+ {n:"Strawberry Balsamic Negroni", g:"lav", k:"Bitter & aperitivo", s:"strawberry-balsamic-negroni", c:"DXW5ccwgORO", m:"Opslaget nævner kun disse tre — resten (gin, jordbær) står ikke i teksten.", i:[
+   ["2,25 cl","Sweet vermouth","sweetvermouth"],["2,25 cl","Campari","campari"],
+   ["","Balsamic reduction","balsamic"]]},
+ {n:"Vermouth Cassis (Pompier)", t:["Vermouth","Bær","Boblende","Let"], g:"hoej", k:"Bitter & aperitivo", s:"vermouth-cassis", c:"DZz7SV8M3x-", m:"Byg i glas med is, top med kold danskvand.", i:[
+   ["7,5 cl","Dry vermouth","dryvermouth"],["1,5 cl","Crème de cassis","cassis"],["","Soda water","soda"]]},
+ {n:"Cocktail Unknown", g:"lav", k:"Kaffe- & dessertdrinks", s:"cocktail-unknown", c:"Dd6ZZncv599", m:"Ryst alt undtagen kaffen med is, si i glas og top med pisket dalgona-kaffe.", i:[
+   ["4,5 cl","Gin","gin"],["1,5 cl","Coconut syrup","coconutsyrup"],["1,5 cl","Yellow Chartreuse","chartreusey"],["3 cl","Lemon juice","lemon"],["","Dalgona espresso (top)","espresso"]]},
+ {n:"Kahlúa Rumtini", g:"coupe", k:"Kaffe- & dessertdrinks", s:"rumtini", c:"DA6UHdesKd8", m:"Ryst med is, si i glas. Pynt med kanel og kaffebønner.", i:[
+   ["3 cl","Kahlúa","coffeeliq"],["4,5 cl","Spiced rum","spicedrum"],["1,5 cl","Cinnamon syrup","cinnamonsyrup"],["3 cl","Espresso","espresso"],["2 dashes","Cinnamon bitters","cinnamonbitters"]]},
+ {n:"Carajillo (tequila)", g:"lav", k:"Kaffe- & dessertdrinks", s:"carajillo-tequila", c:"C_sUpO6MXHw", m:"Byg i glas med is, top med kold espresso. Pynt med kanel og tørret appelsin.", i:[
+   ["3 cl","Reposado tequila","tequila"],["3 cl","Licor 43","licor43"],["","Cold espresso","espresso"]]},
+ {n:"Amaretto Limoncello Sour", t:["Amaretto","Sour"], g:"lav", k:"Kaffe- & dessertdrinks", s:"amaretto-limoncello-sour", c:"DB4239_N6eb", o:1, a:"14–16", m:"Lige dele. Tør-ryst, ryst med is, si.", i:[
+   ["3 cl", "Amaretto", "amaretto"],["3 cl", "Limoncello", "limoncello"],["3 cl", "Rum", "rum"],["3 cl", "Lemon juice", "lemon"],["3 cl", "Egg white", "eggwhite"]]},
+ {n:"Godfather", k:"Kaffe- & dessertdrinks", s:"godfather-amaretto", c:"C9VXd_XvFSv", m:"Rør med is og si over is.", i:[
+   ["6 cl","Whisky","whiskey"],["2,5 cl","Amaretto","amaretto"]]},
+ {n:"Licor 43 + Espresso", g:"lav", k:"Kaffe- & dessertdrinks", s:"licor43-espresso", c:"DAd3xZBpniM", m:"Byg i glas med is: espresso og Licor 43.", i:[
+   ["6 cl","Espresso or cold brew","espresso"],["6 cl","Licor 43","licor43"]]},
+ {n:"Espresso Martini", k:"Kaffe- & dessertdrinks", s:"espresso-martini", c:"DCCvmRVB30E", o:1, a:"18–20", m:"Ryst hårdt med is, si i coupe. Evt. en knivspids salt.", i:[
+   ["3 cl", "Vodka", "vodka"],["3 cl", "Coffee liqueur", "coffeeliq"],["3 cl", "Espresso", "espresso"],["1,5 cl", "Simple syrup", "simple"],["1 knivspids", "Salt", "salt", 1]]},
+ {n:"King's Shilling", k:"Kaffe- & dessertdrinks", s:"kings-shilling", c:"DCKTMshyb7K", m:"Rør med is og si over is. Pres appelsinskal over.", i:[
+   ["3 cl","Bourbon","whiskey"],["3 cl","Aged rum","rum"],["0,75 cl","Coffee liqueur","coffeeliq"],["0,75 cl","Pineapple syrup","pineapplesyrup"],["3 dashes","Angostura bitters","angostura"]]},
+ {n:"But First, Coffee", k:"Kaffe- & dessertdrinks", s:"but-first-coffee", c:"C_xr4sWvPaS", o:1, a:"12–14", m:"Ryst gin, espresso og kaffelikør med is, si over is, top med tonic. Pynt med citronskal.", i:[
+   ["6 cl", "Gin", "gin"],["3 cl", "Espresso", "espresso"],["1,5 cl", "Coffee liqueur", "coffeeliq"],["", "Tonic water (top)", "tonic"]]},
+ {n:"Coffee Bean Old Fashioned", g:"lav", k:"Kaffe- & dessertdrinks", s:"coffee-bean-old-fashioned", c:"DEXlWBoO-SO", m:"Lad 1/4 kop kaffebønner trække i 1 kop bourbon i 1–2 dage. Rør 6 cl af den med resten og is.", i:[
+   ["6 cl","Coffee bean–infused bourbon","whiskey"],["0,75 cl","Demerara syrup","demerara"],["2–3 dashes","Pecan bitters","pecanbitters"]]},
+ {n:"Amaretto Sour (Campari)", k:"Kaffe- & dessertdrinks", s:"amaretto-sour", c:"DEcdeLeO6Xs", m:"Tør-ryst, ryst med is, si over is.", i:[
+   ["4,5 cl","Amaretto","amaretto"],["2,25 cl","High-proof bourbon","whiskey"],["0,75 cl","Campari","campari"],["3 cl","Lemon juice","lemon"],["0,75 cl","Simple syrup (optional)","simple"],["1","Egg white","eggwhite"]]},
+ {n:"Persimmon Bourbon Amaretto Sour", k:"Kaffe- & dessertdrinks", s:"persimmon-amaretto-sour", c:"DDw-PqjOSr0", m:"Tør-ryst, ryst med is, si i coupeglas.", i:[
+   ["4,5 cl","Bourbon","whiskey"],["1,5 cl","Amaretto","amaretto"],["1,5 cl","Brown sugar syrup","brownsugarsyrup"],["3 cl","Lemon juice","lemon"],["2,25 cl","Persimmon purée","persimmon"],["1","Egg white","eggwhite"]]},
+ {n:"Amaretto Bitter", t:["Amaretto","Sour"], k:"Kaffe- & dessertdrinks", s:"amaretto-bitter", c:"DFm3wc9OOrX", m:"Tør-ryst, ryst med is, si i coupeglas.", i:[
+   ["4,5 cl","Amaretto","amaretto"],["2,2 cl","Smith & Cross rum","rum"],["3 cl","Lemon juice","lemon"],["1 tsk","Rich simple syrup","simple"],["0,75 cl","Aperol","aperol"],["1","Egg white","eggwhite"]]},
+ {n:"Raspberry, Coffee, Amaro", k:"Kaffe- & dessertdrinks", s:"raspberry-coffee-amaro", c:"DDfANF3vfM5", m:"Mudl hindbær, tilsæt resten, ryst med is, si over is.", i:[
+   ["4,5 cl","Amaro (e.g. Sfumato)","amaro"],["4,5 cl","Espresso","espresso"],["1,5 cl","Simple syrup","simple"],["3–4","Raspberries","raspberry"]]},
+ {n:"Espresso Martini & Tonic", k:"Kaffe- & dessertdrinks", s:"espresso-martini-tonic", c:"DKRyMA7xUSr", m:"Ryst tequila, kaffelikør og cold brew med is, si over is, top med tonic.", i:[
+   ["4,5 cl","Reposado tequila","tequila"],["1,5 cl","Coffee liqueur","coffeeliq"],["3 cl","Cold brew concentrate","coldbrew"],["","Tonic water (top)","tonic"]]},
+ {n:"Frangelico Old Fashioned", k:"Kaffe- & dessertdrinks", s:"frangelico-old-fashioned", c:"C32eNHvCre3", m:"Rør med is, si over is. Pres appelsinskal over.", i:[
+   ["4,5 cl","Bourbon","whiskey"],["1,5 cl","Frangelico","frangelico"],["1 dash","Angostura bitters","angostura"],["1 dash","Chocolate bitters","chocbitters"]]},
+ {n:"The Nookie", k:"Kaffe- & dessertdrinks", s:"the-nookie", c:"DMsseHGJA_4", m:"Ryst whiskey, espresso og sirup med is, si, top med flydende piskefløde.", i:[
+   ["3 cl","Irish whiskey","whiskey"],["3 cl","Espresso","espresso"],["3 cl","Simple syrup 1:1","simple"],["","Heavy cream (top)","cream"]]},
+ {n:"Aged Rum, Mint & Espresso", k:"Kaffe- & dessertdrinks", s:"mint-espresso-rum", c:"DPomN6nkUya", m:"Ryst med is, si i coupeglas.", i:[
+   ["4,5 cl","Aged rum","rum"],["2,25 cl","Espresso","espresso"],["0,75 cl","Crème de menthe","cremedementhe"],["0,75 cl","Crème de cacao","cremedecacao"],["0,75 cl","Simple syrup","simple"],["2 drops","Saline","saline"]]},
+ {n:"Carajillo", g:"lav", k:"Kaffe- & dessertdrinks", s:"carajillo", c:"DQHh4LwiWE_", m:"Ryst espresso og Licor 43 med is, si. Pres appelsinskal over.", i:[
+   ["4,5 cl","Espresso","espresso"],["4,5 cl","Licor 43","licor43"],["2 drops","Saline","saline"]]},
+ {n:"Jack Espresso Martini", k:"Kaffe- & dessertdrinks", s:"jack-espresso-martini", c:"DSlOLHsEQ6Y", m:"Ryst hårdt med is, si i coupeglas.", i:[
+   ["4,5 cl","Tennessee whiskey (Jack Daniel's Bonded)","whiskey"],["4,5 cl","Espresso","espresso"],["1,5 cl","Coffee liqueur","coffeeliq"],["0,75 cl","2:1 syrup","simple"]]},
+ {n:"Carajillo Old Fashioned", k:"Kaffe- & dessertdrinks", s:"carajillo-old-fashioned", c:"DTIspd8j3fI", m:"Rør med is, si over stor is. Pynt med 3 kaffebønner.", i:[
+   ["3 cl","Rye whiskey","whiskey"],["3 cl","Cognac","brandy"],["0,75 cl","Coffee liqueur","coffeeliq"],["0,75 cl","Licor 43","licor43"]]},
+ {n:"Whipped Espresso Black Russian", g:"lav", k:"Kaffe- & dessertdrinks", s:"whipped-espresso-black-russian", c:"DTs3b10jGjc", m:"Pisk espresso med 1 bsp brun farin til skum. Rør resten med is, si, top med skum.", i:[
+   ["6 cl","Vanilla vodka","vanillavodka"],["3 cl","Coffee liqueur","coffeeliq"],["2 dashes","Chocolate bitters","chocbitters"],["","Espresso","espresso"],["1 bsp","Brown sugar","sugar"]]},
+ {n:"Mont Blanc", g:"lav", t:["Alkoholfri","Kaffe","Cremet"], v:{th:12, gar:["dust"]}, k:"Kaffe- & dessertdrinks", s:"mont-blanc", x:1, m:"Rør sherbet og cold brew sammen over is, top med let pisket fløde og drys med frysetørret appelsin. Sherbet: 100 g appelsinskal og 100 g sukker står i 24 timer, tilsæt 100 ml frisk appelsinjuice og varm forsigtigt, til sukkeret er opløst. Holder 3 uger på køl.", i:[
+   ["1,5 cl","Orange sherbet (hjemmelavet)","orangesherbet"],["18 cl","Cold brew","coldbrew"],["","Heavy cream (pisket, top)","cream"],["","Freeze-dried orange (drys)","orange",1]]},
+ {n:"Favourite Drink of 2025 (Licor 43 & Bourbon)", k:"Kaffe- & dessertdrinks", s:"favourite-2025", c:"DS8C_YqjquJ", m:"Ryst alt undtagen champagne med is, si, top med champagne.", i:[
+   ["4,5 cl","Bourbon","whiskey"],["3 cl","Licor 43","licor43"],["1,5 cl","Honey syrup","honey"],["1,5 cl","Heavy cream","cream"],["1","Egg yolk","egg"],["","Champagne (top)","sparkling"]]},
+ {n:"Old Fashioned Carajillo", k:"Kaffe- & dessertdrinks", s:"old-fashioned-carajillo", c:"DUrLdtemMkT", m:"Rør med is, si over is.", i:[
+   ["4,5 cl","Espresso","espresso"],["3 cl","Overproof bourbon","whiskey"],["3 cl","Licor 43","licor43"],["0,75 cl","Demerara syrup","demerara"],["4 dashes","Angostura bitters","angostura"],["4 dashes","Orange bitters","orangebitters"]]},
+ {n:"Lemon Tart Martini", k:"Kaffe- & dessertdrinks", s:"lemon-tart-martini", c:"DWWsAItMcyU", m:"Ryst med is, si i coupeglas med kiks- og lemon curd-kant.", i:[
+   ["4,5 cl","London dry gin","gin"],["2,25 cl","Limoncello","limoncello"],["3 cl","Lemon juice","lemon"],["2,25 cl","Vanilla syrup","vanillasyrup"],["2,25 cl","Double cream","cream"]]},
+ {n:"Whipped Honey & Coffee Martini", g:"coupe", k:"Kaffe- & dessertdrinks", s:"whipped-honey-coffee-martini", c:"DXFAg6Ssgsy", m:"Blend alt med is til det er glat. Hæld i glas, drys med kakao.", i:[
+   ["30 g","Whipped honey","honey"],["7,5 g","Instant coffee","instantcoffee"],["2,25 cl","Kahlúa","coffeeliq"],["3 cl","Vanilla vodka","vanillavodka"]]},
+ {n:"Barti Vanilla Cream Flip", g:"coupe", k:"Kaffe- & dessertdrinks", s:"barti-vanilla-cream-flip", c:"DXeqvrzsZkf", m:"Tør-ryst, ryst med is, si i glas. Drys med muskat og chokolade.", i:[
+   ["5 cl","Spiced rum (Barti)","spicedrum"],["1,25 cl","Vanilla syrup","vanillasyrup"],["2 dashes","Aromatic bitters","angostura"],["1","Whole egg","egg"],["2,5 cl","Double cream","cream"]]},
+ {n:"Licor 43 Espresso Rum", g:"lav", k:"Kaffe- & dessertdrinks", s:"carajillo-espresso-rum", c:"DCIDHRxhSh-", m:"Ryst med is, si.", i:[
+   ["4,5 cl","Licor 43","licor43"],["1,5 cl","Espresso rum","rum"],["4,5 cl","Fresh espresso","espresso"]]},
+ {n:"Tiramisu Martini", g:"coupe", k:"Kaffe- & dessertdrinks", s:"tiramisu-martini", c:"DSyE2aGjiKM", m:"Ryst alt med is, si i glas. Pynt med kakao, chokoladesauce og ladyfinger.", i:[
+   ["4,5 cl","Baileys","baileys"],["3 cl","Coffee liqueur","coffeeliq"],["3 cl","Vodka","vodka"],["3 cl","Strong cold coffee","espresso"],["3 cl","Whipping cream","cream"]]},
+ {n:"Rhubarb Fizz", k:"Cocktails blandet", s:"rhubarb-fizz", c:"CCoglBlFP5I", m:"Tør-ryst, ryst med is, si over is, top med sodavand.", i:[
+   ["4,5 cl","Gin","gin"],["1,5 cl","Aperol","aperol"],["2,25 cl","Rhubarb syrup","rhubarbsyrup"],["2,25 cl","Lemon juice","lemon"],["1","Egg white","eggwhite"],["","Soda water (top)","soda"]]},
+ {n:"J56 Rhubarb Gin Fizz", k:"Cocktails blandet", s:"j56-rhubarb-fizz", c:"C8CaFZ5t4e4", m:"Ryst med is, si over is, top med sodavand.", i:[
+   ["2,25 cl","Gin","gin"],["2,25 cl","Rhubarb gin","gin"],["2,25 cl","Lemon juice","lemon"],["2,25 cl","Rhubarb syrup","rhubarbsyrup"],["","Soda water (top)","soda"]]},
+ {n:"Piña Colada, fersk (Pico Colada)", g:"hoej", k:"Cocktails blandet", s:"pico-colada", c:"DD9_NGuIuN0", m:"Mudl ananas med sukker, tilsæt resten, ryst med is, si.", i:[
+   ["5 cl","White rum","rum"],["3,5 cl","Coconut water","coconutwater"],["2,5 cl","Pineapple juice","pineapple"],["3–4 stykker","Fresh pineapple","pineapplefruit"],["2 tsk","Caster sugar","sugar"]]},
+ {n:"Death in the Afternoon (Improved)", k:"Vodka, vin & øvrige", s:"death-in-the-afternoon", c:"DVKHuiwCcDV", m:"Ryst absint, citron og sirup med is, si i coupe, top med champagne.", i:[
+   ["3 cl","Absinthe","absinthe"],["0,75 cl","Lemon juice","lemon"],["0,75 cl","Semi-rich simple syrup (1,5:1)","simple"],["9 cl","Champagne","sparkling"]]},
+ {n:"Tangerine & Thyme Collins", k:"Uden alkohol", s:"tangerine-thyme-collins", c:"DEfcQYqoTsD", m:"Mudl mandarin og timian, ryst med resten og is, si over is, top med danskvand.", i:[
+   ["6 cl","NA botanical spirit","naspirit"],["6 både","Tangerine","tangerine"],["1 kvist","Thyme","thyme"],["3 cl","Lemon juice","lemon"],["2,25 cl","Honey syrup","honey"],["","Soda water (top)","soda"]]},
+ /* ---------- Klassikere (standardopskrifter, ikke fra gemte opslag) ---------- */
+ {n:"Sidecar", k:"Vodka, vin & øvrige", s:"sidecar", x:1, o:1, a:"22", m:"Ryst med is, dobbeltsi i kold coupe. Sukkerkant er valgfri.", i:[
+   ["4 cl", "Cognac", "brandy"],["2 cl", "Cointreau", "orangeliq"],["2 cl", "Lemon juice", "lemon"],["1 cl", "Simple syrup", "simple"]]},
+ {n:"Daiquiri", k:"Rom & tiki", s:"daiquiri", x:1, o:1, a:"18–20", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["4 cl", "White rum", "rum"],["2 cl", "Lime juice", "lime"],["1,5 cl", "Simple syrup", "simple"]]},
+ {n:"Last Word", k:"Bitter & aperitivo", s:"last-word", c:"DD7UlZ6IMkH", x:1, o:1, a:"25", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["2 cl", "Gin", "gin"],["2 cl", "Green Chartreuse", "chartreusev"],["2 cl", "Maraschino", "maraschino"],["2 cl", "Lime juice", "lime"],["1 cl", "Simple syrup", "simple"]]},
+ {n:"Moscow Mule", k:"Vodka, vin & øvrige", s:"moscow-mule", x:1, o:1, a:"10–12", m:"Byg i krus eller højt glas med is, top med ginger beer.", i:[
+   ["5 cl", "Vodka", "vodka"],["2 cl", "Lime juice", "lime"],["1 cl", "Simple syrup", "simple"],["", "Ginger beer (top)", "gingerbeer"]]},
+ {n:"White Russian", v:{c:"#e6d6bb", c2:"#4b2a1b", c2y:84}, k:"Kaffe- & dessertdrinks", s:"white-russian", x:1, o:1, a:"15–18", m:"Lige dele. Byg over is og rør.", i:[
+   ["3 cl", "Vodka", "vodka"],["3 cl", "Kahlúa", "coffeeliq"],["3 cl", "Mælk", "milk"]]},
+ {n:"Whiskey Sour", k:"Whisky & bourbon", s:"whiskey-sour", x:1, o:1, a:"16–18", m:"Tør-ryst, ryst med is, si over frisk is. Bitters på skummet.", i:[
+   ["5 cl", "Whiskey", "whiskey"],["3 cl", "Lemon juice", "lemon"],["2 cl", "Simple syrup", "simple"],["2 cl", "Egg white", "eggwhite"],["2 dashes", "Angostura bitters", "angostura"]]},
+ /* ---------- Mathias' egne opskrifter ---------- */
+ {n:"Bourbon & Licor 43 med appelsinskum (navn mangler)", k:"Kaffe- & dessertdrinks", s:"bourbon-licor43-appelsinskum", x:1, o:1, m:"Rør med is, si over stor isterning. Top med skummet og revet muskat. Skum: pisk fløde, Licor 43 og oleo saccharum sammen.", i:[
+   ["6 cl", "Bourbon", "whiskey"],["3 cl", "Licor 43", "licor43"],["2 cl", "Espresso (el. cold brew)", "espresso"],["1,5 cl", "Rich demerara syrup", "demerara"],["2–3 dashes", "Chocolate bitters", "chocbitters"],["6 cl", "Heavy cream (skum)", "cream"],["3 cl", "Licor 43 (skum)", "licor43"],["3 cl", "Orange oleo saccharum (skum)", "oleo"],["", "Nutmeg", "spice", 1]]},
+ {n:"Italian Stormy", k:"Bitter & aperitivo", s:"italian-stormy", x:1, o:1, m:"Byg over is, top med tonic. (Mål ikke angivet.)", i:[
+   ["", "Amaro", "amaro"],["", "Lemon juice", "lemon"],["", "Simple syrup", "simple"],["", "Tonic water (top)", "tonic"]]},
+ {n:"Granatæble-daiquiri", k:"Rom & tiki", s:"granataeble-daiquiri", x:1, o:1, m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["6 cl", "Rum", "rum"],["2,5 cl", "Lime juice", "lime"],["1,5 cl", "Pomegranate syrup", "pomegranate"]]},
+ {n:"Zig Zag", k:"Gin", s:"zig-zag", x:1, o:1, m:"Ryst med is, si over is, top med tonic.", i:[
+   ["3 cl", "Gin", "gin"],["3 cl", "Limoncello", "limoncello"],["1,5 cl", "Midori", "midori"],["½ stk", "Lime, presset", "lime"],["", "Tonic water (top)", "tonic"]]},
+ {n:"The Last Lap", k:"Bitter & aperitivo", s:"last-lap", x:1, o:1, a:"25", m:"Lige dele. Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["2 cl", "Gin", "gin"],["2 cl", "Maraschino", "maraschino"],["2 cl", "Yellow Chartreuse", "chartreusey"],["2 cl", "Lime juice", "lime"],["1 cl", "Simple syrup", "simple"]]},
+ {n:"Sort Sol", k:"Vodka, vin & øvrige", s:"sort-sol", x:1, o:1, m:"Byg i glas med is, top med danskvand.", i:[
+   ["2 cl", "Crème de cassis", "cassis"],["3 cl", "Limoncello", "limoncello"],["6 cl", "Prosecco", "sparkling"],["", "Soda water (top)", "soda"]]},
+ {n:"Sbagliato", k:"Bitter & aperitivo", s:"sbagliato", x:1, o:1, m:"Byg over is og rør let.", i:[
+   ["3 cl", "Sweet vermouth", "sweetvermouth"],["2 cl", "Campari", "campari"],["6 cl", "Prosecco", "sparkling"]]},
+ {n:"Italian Breakfast", k:"Kaffe- & dessertdrinks", s:"italian-breakfast", x:1, o:1, m:"Limoncello og espresso, toppet med rystet fløde. (Mål ikke angivet.)", i:[
+   ["", "Limoncello", "limoncello"],["", "Espresso", "espresso"],["", "Heavy cream, rystet", "cream"]]},
+ {n:"The Oriental", k:"Whisky & bourbon", s:"the-oriental", x:1, o:1, m:"Ryst med is, si i kold coupe. Kan toppes med citronsodavand.", i:[
+   ["4,5 cl", "Whiskey", "whiskey"],["2,25 cl", "Sweet vermouth", "sweetvermouth"],["2,25 cl", "Triple sec", "orangeliq"],["1,5 cl", "Lime juice", "lime"],["", "Lemon soda (valgfri)", "lemonade", 1]]},
+ {n:"Yellow / Pink Belly", k:"Gin", s:"yellow-pink-belly", x:1, o:1, a:"18–20", m:"Ryst med is, dobbeltsi i coupe.", i:[
+   ["4,5 cl", "Gin", "gin"],["2,25 cl", "Limoncello", "limoncello"],["1,5 cl", "Lemon juice", "lemon"],["1,5 cl", "Simple syrup", "simple"]]},
+ {n:"Caribbean Mint", k:"Rom & tiki", s:"caribbean-mint", x:1, o:1, a:"15–17", m:"Ryst med is, si over isterninger.", i:[
+   ["4 cl", "Dark rum", "rum"],["1,5 cl", "Crème de menthe", "cremedementhe"],["2 cl", "Lime juice", "lime"],["1 cl", "Simple syrup", "simple"],["3 cl", "Pineapple juice", "pineapple"]]},
+ {n:"Racquet Club Fizz", k:"Rom & tiki", s:"racquet-club-fizz", x:1, o:1, a:"12–14", m:"Tør-ryst, ryst med is, si i højt glas, top med danskvand.", i:[
+   ["5,25 cl", "White rum", "rum"],["3 cl", "Lemon juice", "lemon"],["2,25 cl", "Simple syrup", "simple"],["1,5 cl", "Pineapple juice", "pineapple"],["1 stk", "Egg white", "eggwhite"],["", "Soda water (top)", "soda"]]},
+ {n:"French Candy", k:"Bitter & aperitivo", s:"french-candy", x:1, o:1, a:"11", m:"Ryst med is, si over frisk is.", i:[
+   ["3 cl", "Lillet Blanc", "lillet"],["2 cl", "Noilly Prat", "dryvermouth"],["2 cl", "Grand Marnier", "orangeliq"],["2 cl", "Lime juice", "lime"],["2 cl", "Passion fruit syrup", "passionfruit"],["4 cl", "Orange juice", "orangejuice"]]},
+ {n:"Jungle Bird (Aperol-riff)", k:"Bitter & aperitivo", s:"jungle-bird-aperol", x:1, o:1, a:"12–14", m:"Ryst med is, si over frisk is. Sirup efter smag.", i:[
+   ["4,5 cl", "Dark rum", "rum"],["4,5 cl", "Pineapple juice", "pineapple"],["2,25 cl", "Lime juice", "lime"],["2,25 cl", "Aperol", "aperol"],["", "Simple syrup", "simple"]]},
+ {n:"Wife Beater", k:"Vodka, vin & øvrige", s:"wife-beater", x:1, o:1, a:"10–12", m:"Byg i højt glas med is, top med ginger ale eller ginger beer. (Mål ikke angivet.)", i:[
+   ["", "Jägermeister", "jager"],["", "Lime juice", "lime"],["", "Ginger ale / ginger beer", "gingerbeer"]]},
+ {n:"Italicus Sour", k:"Bitter & aperitivo", s:"italicus-sour", x:1, o:1, a:"10", m:"Tør-ryst, ryst med is, si i coupe.", i:[
+   ["6 cl", "Italicus", "italicus"],["3 cl", "Lemon juice", "lemon"],["2 cl", "Simple syrup", "simple"],["2 cl", "Egg white", "eggwhite"]]},
+ {n:"Gimlet", k:"Gin", s:"gimlet", x:1, o:1, a:"18–20", m:"Ryst med is, dobbeltsi i kold coupe.", i:[
+   ["4 cl", "Gin", "gin"],["4 cl", "Lime juice", "lime"],["2 cl", "Simple syrup", "simple"]]},
+ {n:"Bær over med mig", k:"Gin", s:"baer-over-med-mig", x:1, m:"En Bramble med solbær i stedet for brombær. Ryst med is, si over knust is i lavt glas. Pynt gerne med brombær eller citronskive.", i:[
+   ["6 cl", "Gin", "gin"],["3 cl", "Crème de cassis", "cassis"],["3 cl", "Lemon juice", "lemon"]]},
+ {n:"Sangria", v:{c:"#8e2234", gar:["orange"]}, k:"Vodka, vin & øvrige", s:"sangria-mathias", x:1, o:1, a:"10", m:"Bland i kande med is. Målt i dele – fx 1 del = 1 dl til en hel kande.", i:[
+   ["1 del", "Red wine", "redwine"],["¾ del", "Brandy", "brandy"],["¾ del", "Pineapple juice", "pineapple"],["½ del", "Lemon juice", "lemon"],["½ del", "Lime juice", "lime"],["½ del", "Simple syrup", "simple"],["½ del", "Coca-Cola", "cola"],["5 dashes", "Angostura bitters", "angostura"]]}
+];
+
+/* nøgle -> [visningsnavn, hylde] */
+var ING = {
+  gin:["Gin","Spiritus"], applebrandy:["Apple brandy / applejack","Spiritus"], absinthe:["Absinthe","Spiritus"],
+  whiskey:["Whiskey (bourbon, rye…)","Spiritus"], brandy:["Brandy","Spiritus"],
+  pearbrandy:["Pear brandy","Spiritus"], tequila:["Tequila (blanco)","Spiritus"],
+  rum:["Rum (lys, aged, jamaicansk…)","Spiritus"], cachaca:["Cachaça","Spiritus"],
+  vodka:["Vodka","Spiritus"], coconutrum:["Coconut rum","Spiritus"],
+  jager:["Jägermeister","Likør & vermouth"], campari:["Campari","Likør & vermouth"],
+  chartreusev:["Green Chartreuse","Likør & vermouth"], licor43:["Licor 43","Likør & vermouth"],
+  strawberryliq:["Strawberry liqueur","Likør & vermouth"], port:["Port wine","Likør & vermouth"],
+  orgeat:["Orgeat","Juice & sirup"], vanillasyrup:["Vanilla syrup","Juice & sirup"],
+  maple:["Maple syrup","Juice & sirup"], coconutwater:["Coconut water","Juice & sirup"],
+  mezcal:["Mezcal","Spiritus"], fernet:["Fernet-Branca","Likør & vermouth"],
+  chartreusey:["Yellow Chartreuse","Likør & vermouth"], pamplemousse:["Pamplemousse liqueur","Likør & vermouth"],
+  ciociaro:["Amaro CioCiaro","Likør & vermouth"], cassis:["Crème de cassis","Likør & vermouth"],
+  oloroso:["Oloroso sherry","Likør & vermouth"], falernum:["Falernum","Juice & sirup"],
+  raspberrysyrup:["Raspberry syrup","Juice & sirup"], kolasyrup:["Kola syrup","Juice & sirup"],
+  mango:["Mango purée","Juice & sirup"], peychaud:["Peychaud's bitters","Andet"],
+  chocbitters:["Chocolate bitters","Andet"], yogurt:["Greek yogurt","Andet"], egg:["Hel æg","Andet"],
+  balsamic:["Balsamic reduction","Andet"],
+  espresso:["Espresso","Juice & sirup"], coffeeliq:["Coffee liqueur (Kahlúa)","Likør & vermouth"], frangelico:["Frangelico","Likør & vermouth"], baileys:["Baileys","Likør & vermouth"], cremedecacao:["Crème de cacao","Likør & vermouth"], vanillavodka:["Vanilla vodka","Spiritus"], spicedrum:["Spiced rum","Spiritus"], cinnamonsyrup:["Cinnamon syrup","Juice & sirup"], cinnamonbitters:["Cinnamon bitters","Andet"], pecanbitters:["Pecan bitters","Andet"], brownsugarsyrup:["Brown sugar syrup","Juice & sirup"], persimmon:["Persimmon purée","Juice & sirup"], instantcoffee:["Instant coffee","Andet"], coconutsyrup:["Coconut syrup","Juice & sirup"], pineapplesyrup:["Pineapple syrup","Juice & sirup"],
+  rhubarbsyrup:["Rhubarb syrup","Juice & sirup"],
+  pisco:["Pisco","Spiritus"], amaro:["Amaro Montenegro","Likør & vermouth"],
+  cremedementhe:["Crème de menthe","Likør & vermouth"], yuzuliq:["Yuzu ume liqueur","Likør & vermouth"],
+  bergamotliq:["Bergamot liqueur","Likør & vermouth"], sweetvermouth:["Sweet vermouth","Likør & vermouth"],
+  agave:["Agave syrup","Juice & sirup"], passionfruit:["Passion fruit syrup","Juice & sirup"],
+  demerara:["Demerara syrup","Juice & sirup"], yuzu:["Yuzu juice","Juice & sirup"],
+  rosemarysyrup:["Rosemary syrup","Juice & sirup"], grapefruitsoda:["Ting / Squirt (grapefrugtsoda)","Andet"],
+  beer:["Lager","Andet"], coldbrew:["Cold brew","Andet"],
+  freshginger:["Fresh ginger","Friskvarer"], grapes:["Grapes","Friskvarer"],
+  sugar:["Sukker","Andet"], soysauce:["Soy sauce","Andet"], tea:["Te","Andet"],
+  vanilla:["Vanilla extract","Andet"], spice:["Kanel / muskat","Andet"],
+  condensedmilk:["Condensed / evaporated milk","Andet"],
+  pineapplefruit:["Pineapple (frisk/frossen)","Friskvarer"],
+  lemonade:["Lemonade / Sprite","Andet"],
+  amaretto:["Amaretto (Disaronno)","Likør & vermouth"], chartreuse:["Yellow Chartreuse","Likør & vermouth"],
+  redwine:["Red wine (tør)","Likør & vermouth"],
+  grapefruit:["Grapefruit juice","Juice & sirup"], pineapple:["Pineapple juice","Juice & sirup"],
+  applejuice:["Apple juice / cider","Juice & sirup"], coconutcream:["Cream of coconut","Juice & sirup"],
+  cinnamonhoney:["Cinnamon honey syrup","Juice & sirup"],
+  gingerale:["Ginger ale","Andet"], gingerbeer:["Ginger beer","Andet"],
+  hotsauce:["Hot sauce","Andet"], salt:["Salt","Andet"], water:["Vand","Andet"],
+  strawberry:["Strawberries","Friskvarer"], blackberry:["Blackberries","Friskvarer"],
+  tangerine:["Tangerine","Friskvarer"],
+  cynar:["Cynar","Likør & vermouth"], aperol:["Aperol","Likør & vermouth"],
+  orangeliq:["Orange liqueur (Cointreau, curaçao)","Likør & vermouth"],
+  maraschino:["Maraschino","Likør & vermouth"], limoncello:["Limoncello","Likør & vermouth"],
+  midori:["Midori","Likør & vermouth"], elderflower:["Elderflower (St-Germain)","Likør & vermouth"],
+  violette:["Crème de violette","Likør & vermouth"], lillet:["Lillet Blanc","Likør & vermouth"],
+  cocchirosa:["Cocchi Rosa","Likør & vermouth"], dryvermouth:["Dry vermouth","Likør & vermouth"],
+  fino:["Fino sherry","Likør & vermouth"], sparkling:["Sparkling wine","Likør & vermouth"],
+  lemon:["Lemon juice","Juice & sirup"], lime:["Lime juice","Juice & sirup"],
+  orangejuice:["Orange juice","Juice & sirup"], simple:["Simple syrup","Juice & sirup"],
+  honey:["Honey syrup","Juice & sirup"], ginger:["Ginger syrup","Juice & sirup"],
+  grenadine:["Grenadine","Juice & sirup"], blueberryjam:["Blueberry jam","Juice & sirup"],
+  eggwhite:["Egg white","Andet"], cream:["Heavy cream","Andet"],
+  soda:["Soda water","Andet"], tonic:["Tonic water","Andet"], cola:["Coke","Andet"],
+  angostura:["Angostura bitters","Andet"], orangebitters:["Orange bitters","Andet"],
+  chamomilebitters:["Chamomile bitters","Andet"], orangeblossom:["Orange blossom water","Andet"],
+  cucumber:["Cucumber","Friskvarer"], mint:["Mint","Friskvarer"], lemonbasil:["Lemon basil","Friskvarer"],
+  rosemary:["Rosemary","Friskvarer"], raspberry:["Raspberries","Friskvarer"],
+  blueberry:["Blueberries","Friskvarer"], orange:["Orange","Friskvarer"],
+  saline:["Saline","Andet"], glitter:["Edible glitter","Andet"],
+  naspirit:["Alkoholfri spiritus","Andet"], thyme:["Thyme","Friskvarer"],
+  pomegranate:["Pomegranate syrup","Juice & sirup"], oleo:["Oleo saccharum","Juice & sirup"], orangesherbet:["Orange sherbet","Juice & sirup"],
+  italicus:["Italicus","Likør & vermouth"], milk:["Mælk","Andet"],
+  noalc:["Uden alkohol","Andet"]
+};
+var REC = ["bees-knees","sidecar","carino","old-fashioned-carajillo","jagerita","daiquiri","mai-tai","jungle-bird","last-word","moscow-mule","white-russian","whiskey-sour","espresso-martini"];
+var RECSET = Object.create(null); REC.forEach(function(k){ RECSET[k] = true; });
+var RECNAME = "Mathias anbefaler";
+var CATS = ["Gin","Whisky & bourbon","Rom & tiki","Tequila & mezcal","Vodka, vin & øvrige","Bitter & aperitivo","Kaffe- & dessertdrinks","Cocktails blandet","Uden alkohol"];
+function catOf(d){ return d.k || 'Gin'; }
+var onlyRec = false, onlyFav = false, btl = '';   /* btl: den flaske man starter med */
+/* favoritter og noter: gemmes i den enkeltes browser, adskilt fra filtervalg, så "Nulstil" ikke sletter dem */
+var MINE = 'drinksbogen:mine:v1';
+var mine = (function(){ try { var m = JSON.parse(localStorage.getItem(MINE)) || {}; return {fav: m.fav || {}, note: m.note || {}, cart: m.cart || {}, got: m.got || {}}; } catch(e){ return {fav: {}, note: {}, cart: {}, got: {}}; } })();
+var SC = Object.create(null);   /* valgt antal pr. drink (ikke gemt, medmindre drinken er på indkøbslisten) */
+function saveMine(){ try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch(e){} }
+function favCount(){ return R.filter(function(d){ return mine.fav[d.s]; }).length; }
+function slug(t){ return 'cat-' + t.toLowerCase().replace(/&/g,'og').replace(/[^a-z0-9æøå]+/g,'-').replace(/^-|-$/g,''); }
+/* sværhedsgrad: udregnes ud fra fremgangsmåde og antal ingredienser; d.d kan overstyre (1-3) */
+var LEVELS = ["", "Nem", "Mellem", "Svær"];
+function level(d){
+  if (d.d) return d.d;
+  var m = d.m.toLowerCase(), sc = 0;
+  var n = d.i.filter(function(x){ return !x[3]; }).length;
+  if (/ryst|rør med is|rør resten|rør alt/.test(m)) sc += 1;
+  if (/tør-ryst|ryst uden is/.test(m) || d.i.some(function(x){ return !x[3] && (x[2] === 'eggwhite' || x[2] === 'egg'); })) sc += 1;
+  if (/mudl|mos /.test(m)) sc += 1;
+  if (/flyd|skum|blend|swizzl|lag|kant|pisk/.test(m)) sc += 1;
+  if (/trække|dage|batch|infus/.test(m) || d.i.some(function(x){ return x[2] === 'oleo'; })) sc += 2;
+  if (n >= 6) sc += 1;
+  return sc <= 1 ? 1 : (sc <= 3 ? 2 : 3);
+}
+/* glastype: udregnes ud fra fremgangsmåden; d.g overstyrer */
+var GLASS = {
+  coupe:{t:"Coupe", p:'<path d="M3 4h14c0 4-3 6.5-7 6.5S3 8 3 4zM10 10.5V18M6.5 18h7"/>'},
+  hoej:{t:"Highball", p:'<path d="M6 2h8l-.8 16H6.8zM6.3 7h7.4"/>'},
+  lav:{t:"Lowball", p:'<path d="M4 5h12l-1.2 13H5.2zM7 10.5h3.5v3.5H7z"/>'},
+  vin:{t:"Vinglas", p:'<path d="M5.5 2h9l.5 5c0 3-2.3 4.8-5 4.8S5 10 5 7zM10 11.8V18M6.5 18h7"/>'},
+  flute:{t:"Champagneglas", p:'<path d="M7.5 2h5l.3 7c0 2-1.3 3.2-2.8 3.2S7.2 11 7.2 9zM10 12.2V18M7 18h6"/>'},
+  shot:{t:"Shotglas", p:'<path d="M6 8h8l-1 10H7zM6.4 12h7.2"/>'},
+  kande:{t:"Kande", p:'<path d="M5 4h9l-.5 14H5.5zM14 7h1.5a2 2 0 0 1 0 6H13.8M5 4l-1.5-1.5"/>'}
+};
+function glass(d){
+  if (d.g) return d.g;
+  var m = d.m.toLowerCase();
+  var rules = [['shot',/shot/],['kande',/i kande/],['vin',/vinglas/],['coupe',/coupe/],
+    ['hoej',/højt glas|highball|krus|top med (danskvand|tonic|ginger|cola|sodavand|sprite|citronsodavand)/],
+    ['lav',/stor isterning|stor is|tumbler|lowball|over (frisk |knust )?is|over isterning|knust is/]];
+  for (var j = 0; j < rules.length; j++) if (rules[j][1].test(m)) return rules[j][0];
+  return null;
+}
+function glassIcon(k){
+  var span = document.createElement('span'); span.className = 'glass';
+  var t = document.createElement('span'); t.textContent = GLASS[k].t; span.appendChild(t);
+  return span;
+}
+var ALC_SHELF = {"Spiritus":1,"Likør & vermouth":1};
+var ALC_KEY = {beer:1, sparkling:1, redwine:1, absinthe:1};
+function isAlc(d){ return d.i.some(function(x){ var g = ING[x[2]]; return ALC_KEY[x[2]] || (g && ALC_SHELF[g[1]]); }); }
+var SHELVES = ["Spiritus","Likør & vermouth","Juice & sirup","Friskvarer","Andet"];
+
+var listEl = document.getElementById('list');
+var shelfEl = document.getElementById('shelf');
+var qEl = document.getElementById('q');
+var emptyEl = document.getElementById('empty');
+var pickedEl = document.getElementById('picked');
+var resetEl = document.getElementById('reset');
+var have = Object.create(null);
+/* hver persons valg gemmes i deres egen browser */
+var STORE = 'drinksbogen:valg:v1';
+function loadState(){ try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e){ return {}; } }
+function saveState(){
+  try { localStorage.setItem(STORE, JSON.stringify({
+    have: BAR_ON ? Object.keys(have) : (saved.have || []), lvl: Object.keys(lvlSel).map(Number), rec: onlyRec, fav: onlyFav, btl: btl, all: shelfEl.classList.contains('all')
+  })); } catch(e){}
+}
+var saved = loadState();
+onlyRec = !!saved.rec; onlyFav = !!saved.fav; btl = saved.btl && ING[saved.btl] ? saved.btl : '';
+var BAR_ON = false;   /* Mit barskab er slået fra indtil videre; gemte valg bevares til senere */
+if (BAR_ON) (saved.have || []).forEach(function(k){ have[k] = true; });
+
+/* --- byg barskab --- */
+var used = Object.create(null), cnt = Object.create(null);
+R.forEach(function(d){
+  var seen = Object.create(null);
+  d.i.forEach(function(x){ used[x[2]] = true; if (!seen[x[2]]) { seen[x[2]] = 1; cnt[x[2]] = (cnt[x[2]] || 0) + 1; } });
+});
+var RARE = 2;   /* bruges i højst så mange opskrifter → under "Vis flere" */
+/* køkkenvarer: regnes med, som om alle har dem, og vises ikke i barskabet */
+var BASIC = {simple:1, sugar:1, honey:1, salt:1, saline:1, egg:1, eggwhite:1, milk:1, soda:1, water:1};
+var MINPICK = 2;   /* så mange ting skal vælges, før barskabet viser resultater */
+function needs(x){ return !x[3] && !BASIC[x[2]] && !/valgfri/i.test(x[1]); }
+var rareN = 0;
+used.noalc = true;
+SHELVES.forEach(function(sh){
+  var keys = Object.keys(used).filter(function(k){ return ING[k] && ING[k][1] === sh && !BASIC[k]; });
+  if (!keys.length) return;
+  keys.sort(function(a,b){ if (a === 'noalc') return -1; if (b === 'noalc') return 1; return ING[a][0].localeCompare(ING[b][0],'da'); });
+  var grp = document.createElement('div'); grp.className = 'grp';
+  var h = document.createElement('h3'); h.textContent = sh; grp.appendChild(h);
+  var box = document.createElement('div'); box.className = 'chips';
+  keys.forEach(function(k){
+    var lab = document.createElement('label'); lab.className = 'chip';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = k; cb.id = 'ing-' + k;
+    var sp = document.createElement('span'); sp.textContent = ING[k][0];
+    if (k !== 'noalc' && cnt[k] <= RARE) { lab.className += ' rare'; rareN++; }
+    if (have[k]) { cb.checked = true; lab.className += ' on'; }
+    cb.addEventListener('change', function(){
+      if (cb.checked) { have[k] = true; lab.classList.add('on'); } else { delete have[k]; lab.classList.remove('on'); }
+      saveState(); render();
+    });
+    lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+  });
+  grp.appendChild(box); shelfEl.appendChild(grp);
+});
+var basicsEl = document.createElement('p'); basicsEl.className = 'basics';
+basicsEl.textContent = 'Køkkenvarer regnes med, så dem skal du ikke vælge: sukker, simple syrup, honning, salt, æg, mælk, danskvand og vand.';
+shelfEl.insertBefore(basicsEl, shelfEl.firstChild);
+
+var moreBtn = document.getElementById('more');
+function moreLabel(){ moreBtn.textContent = shelfEl.classList.contains('all') ? 'Vis færre' : 'Vis flere (' + rareN + ')'; }
+if (saved.all) shelfEl.classList.add('all');
+moreLabel();
+moreBtn.addEventListener('click', function(){ shelfEl.classList.toggle('all'); moreLabel(); saveState(); });
+
+document.getElementById('clear').addEventListener('click', function(){
+  have = Object.create(null);
+  Array.prototype.forEach.call(shelfEl.querySelectorAll('input'), function(c){ c.checked = false; c.parentNode.classList.remove('on'); });
+  saveState(); render();
+});
+
+/* --- start med en flaske --- */
+var btlShelf = document.getElementById('btlshelf'), btlPicked = document.getElementById('btlpicked'), btlBox = document.getElementById('btlbox');
+function btlText(){ return btl ? '— ' + ING[btl][0].replace(/ \(.*\)/, '') : '— hvad kan jeg lave med …?'; }
+['Spiritus', 'Likør & vermouth'].forEach(function(sh){
+  var ks = Object.keys(used).filter(function(k){ return ING[k] && ING[k][1] === sh && k !== 'noalc'; });
+  ks.sort(function(a, b){ return ING[a][0].localeCompare(ING[b][0], 'da'); });
+  var grp = document.createElement('div'); grp.className = 'grp';
+  var h = document.createElement('h3'); h.textContent = sh; grp.appendChild(h);
+  var box = document.createElement('div'); box.className = 'chips';
+  ks.forEach(function(k){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'bchip'; b.dataset.k = k;
+    b.textContent = ING[k][0].replace(/ \(.*\)/, '');
+    var c = document.createElement('small'); c.textContent = ' ' + cnt[k]; b.appendChild(c);
+    b.setAttribute('aria-pressed', btl === k);
+    b.addEventListener('click', function(){
+      btl = btl === k ? '' : k;
+      btlPaint(); saveState(); render();
+      if (btl) { btlBox.open = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+    });
+    box.appendChild(b);
+  });
+  grp.appendChild(box); btlShelf.appendChild(grp);
+});
+function btlPaint(){
+  Array.prototype.forEach.call(btlShelf.querySelectorAll('.bchip'), function(b){ b.setAttribute('aria-pressed', b.dataset.k === btl); });
+  btlPicked.textContent = btlText();
+}
+btlPaint();
+
+/* --- tegnede drinks --- */
+var ILL_GLASS = {
+  coupe:{hl:10, p:'M28 40H92C92 61 78 71 60 71S28 61 28 40Z', x:'<path d="M60 71V102M45 103H75"/>', lv:45, rim:[28,92,40]},
+  lav:{hl:30, p:'M33 48H87L84.2 103.5Q84 106 81.5 106H38.5Q36 106 35.8 103.5Z', x:'<path d="M36.6 98H83.4" stroke-opacity=".35"/>', lv:60, rim:[33,87,48]},
+  hoej:{hl:50, p:'M39 18H81L79.2 103.5Q79 106 76.5 106H43.5Q41 106 40.8 103.5Z', x:'<path d="M41.4 99H78.6" stroke-opacity=".35"/>', lv:30, rim:[39,81,18]},
+  vin:{hl:18, p:'M36 22H84L86 46C86 64 74 74 60 74S34 64 34 46Z', x:'<path d="M60 74V102M45 103H75"/>', lv:40, rim:[36,84,22]},
+  flute:{hl:22, p:'M50 18H70L72 58C72 70 66 76 60 76S48 70 48 58Z', x:'<path d="M60 76V102M48 103H72"/>', lv:26, rim:[50,70,18]},
+  shot:{hl:20, p:'M40 50H80L76.5 103.5Q76.3 106 74 106H46Q43.7 106 43.5 103.5Z', x:'<path d="M43 96H77" stroke-opacity=".35"/>', lv:58, rim:[40,80,50]},
+  kande:{hl:40, p:'M36 32H80L78.5 104Q78.4 106 76 106H40Q37.6 106 37.5 104Z', x:'<path d="M80 46H88Q95 46 95 56V70Q95 80 88 80H79"/>', lv:44, rim:[36,80,32]}
+};
+var ILL_ICE = {
+  lav:[[44,63,-8],[60,67,10]],
+  hoej:[[46,34,-6],[60,46,8],[47,60,4],[60,74,-10],[48,87,6]],
+  kande:[[45,48,-6],[60,58,9],[47,72,4],[60,86,-8]],
+  vin:[[48,48,-8],[61,52,12]],
+  coupe:[], flute:[], shot:[]
+};
+var illN = 0;
+function illDraw(d){
+  var s = illSpec(d), g = ILL_GLASS[s.g] || ILL_GLASS.lav, id = 'ig' + (illN++);
+  var lv = s.lv || g.lv, L = [], bot = 106;
+  L.push('<rect x="0" y="' + lv + '" width="120" height="120" fill="' + s.c + '"/>');
+  if (s.c2) { var wy = s.c2y || (lv + (bot - lv) * .45); L.push('<path d="M0 ' + wy + 'q7.5 -4 15 0t15 0t15 0t15 0t15 0t15 0t15 0t15 0V120H0Z" fill="' + s.c2 + '"/>'); }
+  if (s.fizz) [[.25,.7],[.4,.45],[.6,.8],[.7,.35],[.5,.6],[.33,.9],[.65,.55]].forEach(function(b){
+    var x = g.rim[0] + (g.rim[1] - g.rim[0]) * b[0], y = lv + (bot - lv) * b[1];
+    L.push('<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.5" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>');
+  });
+  if (s.ice === 'cube') (ILL_ICE[s.g] || []).forEach(function(q){
+    L.push('<rect x="' + q[0] + '" y="' + q[1] + '" width="15" height="15" rx="3" transform="rotate(' + q[2] + ' ' + (q[0] + 7.5) + ' ' + (q[1] + 7.5) + ')" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>');
+  });
+  if (s.ice === 'big') L.push('<rect x="46" y="' + (lv - 6) + '" width="28" height="28" rx="4" transform="rotate(-4 60 ' + (lv + 8) + ')" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-opacity=".8" stroke-width="1.3"/>');
+  if (s.ice === 'crushed') {
+    var seed = 7;
+    for (var y = lv + 3; y < 104; y += 6) for (var x = 30; x < 92; x += 7) {
+      seed = (seed * 9301 + 49297) % 233280; var r = seed / 233280;
+      L.push('<path d="M' + (x + r * 4).toFixed(1) + ' ' + (y + (r * 7 % 3)).toFixed(1) + 'l4 -1.5 2 3.5 -3.5 2.5z" fill="#fff" fill-opacity=".38"/>');
+    }
+  }
+  if (s.top) L.push('<rect x="0" y="' + lv + '" width="120" height="' + (s.th || 6) + '" fill="' + s.top + '"/>');
+  var liquid = '<g clip-path="url(#' + id + ')">' + L.join('') + '</g>';
+  var G = [], rx = g.rim[1], lx = g.rim[0], ry = g.rim[2];
+  function peel(c){ return '<path d="M' + (rx - 10) + ' ' + (ry - 2) + 'q7 -9 14 -3q5 5 -1 11q-4 4 -2 9" fill="none" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round"/>'; }
+  function wheel(c, cx, cy){
+    return '<g><circle cx="' + cx + '" cy="' + cy + '" r="10" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2.2"/>' +
+      '<path d="M' + cx + ' ' + (cy - 7) + 'V' + (cy + 7) + 'M' + (cx - 7) + ' ' + cy + 'H' + (cx + 7) + 'M' + (cx - 5) + ' ' + (cy - 5) + 'L' + (cx + 5) + ' ' + (cy + 5) + 'M' + (cx + 5) + ' ' + (cy - 5) + 'L' + (cx - 5) + ' ' + (cy + 5) + '" stroke="' + c[1] + '" stroke-opacity=".5" stroke-width="1"/></g>';
+  }
+  s.gar.forEach(function(k, gi){
+    var cx = gi ? lx + 3 : rx - 3;
+    if (k === 'twist') G.push(peel('#e2b628'));
+    if (k === 'otwist') G.push(peel('#e8862a'));
+    if (k === 'gtwist') G.push(peel('#e9827a'));
+    if (k === 'lime') G.push(wheel(['#c4dd78','#6d9a2c'], cx, ry - 1));
+    if (k === 'orange') G.push(wheel(['#f7b85a','#de7d1c'], cx, ry - 1));
+    if (k === 'cucumber') G.push('<g><circle cx="' + cx + '" cy="' + (ry - 1) + '" r="9" fill="#e4f0c8" stroke="#5f8f3a" stroke-width="2.4"/><circle cx="' + cx + '" cy="' + (ry - 1) + '" r="3.5" fill="#cfe3a8"/></g>');
+    if (k === 'mint' || k === 'herb') {
+      var mx = lx + 14, my = Math.max(ry, 30);
+      if (k === 'mint') G.push('<g fill="#4e9a52" stroke="#2f6b37" stroke-width=".8"><path d="M' + mx + ' ' + (my + 8) + 'q-3 -14 2 -24" fill="none" stroke-width="1.6"/>' +
+        '<ellipse cx="' + (mx - 5) + '" cy="' + (my - 9) + '" rx="4.5" ry="8" transform="rotate(-35 ' + (mx - 5) + ' ' + (my - 9) + ')"/>' +
+        '<ellipse cx="' + (mx + 7) + '" cy="' + (my - 12) + '" rx="4.5" ry="8" transform="rotate(30 ' + (mx + 7) + ' ' + (my - 12) + ')"/>' +
+        '<ellipse cx="' + (mx + 1) + '" cy="' + (my - 20) + '" rx="4" ry="7"/></g>');
+      else { var h = ['<path d="M' + mx + ' ' + (my + 8) + 'L' + (mx + 4) + ' ' + (my - 22) + '" stroke="#5a6b3a" stroke-width="1.5"/>'];
+        for (var t = 0; t < 7; t++) { var py = my + 4 - t * 4, px = mx + (t * 4 / 7.5); h.push('<path d="M' + px.toFixed(1) + ' ' + py + 'l-5 -3M' + px.toFixed(1) + ' ' + py + 'l5 -2.5" stroke="#4f7a4a" stroke-width="1.6" stroke-linecap="round"/>'); }
+        G.push('<g fill="none">' + h.join('') + '</g>'); }
+    }
+    if (k === 'beans') [[52,0],[60,-1.5],[68,0]].forEach(function(b){
+      var by = lv - 2.5 + b[1];
+      G.push('<ellipse cx="' + b[0] + '" cy="' + by + '" rx="3.6" ry="2.6" fill="#4a2b17"/><path d="M' + (b[0] - 2.6) + ' ' + by + 'H' + (b[0] + 2.6) + '" stroke="#2a170b" stroke-width=".8"/>');
+    });
+    if (k === 'dust') [[50,1],[55,2],[60,1],[64,2.5],[69,1.2],[57,3],[66,3.4]].forEach(function(p){ G.push('<circle cx="' + p[0] + '" cy="' + (lv + p[1]) + '" r=".9" fill="#7a4a24"/>'); });
+    if (k === 'drops') [[52],[60],[68]].forEach(function(p){ G.push('<circle cx="' + p[0] + '" cy="' + (lv + 3) + '" r="1.8" fill="#8a2a1e"/>'); });
+    if (k === 'berries') [[rx - 8, ry - 3],[rx - 2, ry - 6],[rx - 1, ry]].forEach(function(p){ G.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="#4a3a8a" stroke="#2e2460" stroke-width=".8"/>'); });
+    if (k === 'cherry') G.push('<path d="M' + (rx - 8) + ' ' + (ry - 4) + 'q2 -10 9 -14" fill="none" stroke="#5c7a2e" stroke-width="1.6"/><circle cx="' + (rx - 8) + '" cy="' + (ry - 1) + '" r="5.5" fill="#b3202f"/>');
+  });
+  return '<svg viewBox="0 0 120 120" role="img" aria-hidden="true">' +
+    '<defs><clipPath id="' + id + '"><path d="' + g.p + '"/></clipPath></defs>' +
+    '<rect width="120" height="120" rx="10" fill="' + s.c + '" fill-opacity=".13"/>' +
+    '<path d="' + g.p + '" fill="currentColor" fill-opacity=".05"/>' + liquid +
+    '<g fill="none" stroke="currentColor" stroke-opacity=".62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + g.p + '"/>' + g.x + '</g>' +
+    G.join('') + '</svg>';
+}
+/* farver pr. ingrediens: [farve, styrke]; ukendte = svag ravfarve */
+var ILL_COL = {
+  lemon:['#f3e9a2',1], lime:['#e2eaa8',1], simple:['#f4f1e2',.3], gin:['#f4f2e6',.3], vodka:['#f4f2e6',.3], tequila:['#f3f0dc',.3],
+  rum:['#d9a556',.8], spicedrum:['#b06a2a',1.2], coconutrum:['#f4f1e4',.3], cachaca:['#f3f0dc',.3], pisco:['#f3f0dc',.3], mezcal:['#efe8cc',.4],
+  whiskey:['#c2782c',1.3], brandy:['#b86a2a',1.2], applebrandy:['#d39a52',1], pearbrandy:['#e8d79a',.6],
+  eggwhite:['#f6f0dc',.6], egg:['#efd07c',1.2], cream:['#f5eddc',1.6], milk:['#f6f1e6',1.4], condensedmilk:['#f0e1c2',1.4], yogurt:['#f6f1e6',1.4], coconutcream:['#f6f1e6',1.6], baileys:['#d9b98c',1.5],
+  angostura:['#7a1f1a',.7], peychaud:['#c42a3a',.7], orangeliq:['#f0d68a',.4], aperol:['#f26a1c',1.7], campari:['#c41f2e',2.2],
+  pineapple:['#f3d066',1], pineapplefruit:['#f3d066',1], pineapplesyrup:['#f3d066',.6], orangejuice:['#f6a432',1.3], grapefruit:['#f4a69c',1], tangerine:['#f6a432',1], yuzu:['#f1e39a',1],
+  espresso:['#2c180e',2.6], coldbrew:['#2c180e',2.4], instantcoffee:['#2c180e',2], coffeeliq:['#2c180e',2.2], cremedecacao:['#6a3a1e',1.2], frangelico:['#c08a4a',1],
+  honey:['#e6b548',.8], cinnamonhoney:['#d9a040',.8], sparkling:['#f2e4a8',.5], chartreusev:['#a8c43a',1.6], chartreusey:['#e6d348',1.3], chartreuse:['#e6d348',1.3],
+  orgeat:['#efe6d2',.7], sweetvermouth:['#7a2a18',1.6], dryvermouth:['#efe9c6',.3], lillet:['#f0d88a',.7], cocchirosa:['#d8606a',1.2], fino:['#efe2a8',.5], oloroso:['#8a4a1e',1.4], port:['#6a1428',2],
+  limoncello:['#f3dc48',1.3], licor43:['#e8b440',1.1], amaretto:['#b8682a',1.1], maraschino:['#f4f2e6',.3], midori:['#5cc04a',2.2], italicus:['#ecdf8a',.7], bergamotliq:['#ecdf8a',.7],
+  tonic:['#f4f3ea',.2], soda:['#f4f3ea',.2], lemonade:['#f2f0d4',.4], gingerale:['#ecd8a0',.5], gingerbeer:['#ecdca6',.6], grapefruitsoda:['#f2e6c0',.5], cola:['#3a1c10',2.2], beer:['#e8c45a',1], tea:['#c48a3a',1],
+  elderflower:['#f3efc6',.4], cucumber:['#cfe3a8',.3], vanillasyrup:['#ecdcb6',.4], demerara:['#c99a5a',.5], brownsugarsyrup:['#b87a3a',.6], maple:['#c07a2a',.6], agave:['#e8d08a',.4],
+  raspberry:['#d23a5a',2], raspberrysyrup:['#d23a5a',1.6], strawberry:['#e04a58',2], strawberryliq:['#e04a58',1.6], blackberry:['#5a1a3a',2], blueberry:['#5a3a8a',1.6], blueberryjam:['#5a2a6a',2],
+  grenadine:['#c4142e',2.2], pomegranate:['#b4142e',2], cassis:['#5a1030',2.2], rhubarbsyrup:['#e46a7a',1.2], passionfruit:['#f2b23a',1.3], mango:['#f5a92a',1.6], persimmon:['#f08a2a',1.5],
+  jager:['#4a2414',2.2], fernet:['#2c2216',2.2], cynar:['#4a3018',1.6], amaro:['#a0482a',1.3], ciociaro:['#7a3018',1.4], absinthe:['#c8d88a',.6], cremedementhe:['#4cc06a',2], violette:['#9a7ac8',1.4],
+  ginger:['#e8d098',.5], applejuice:['#e8c46a',1], redwine:['#6a1428',2], coconutwater:['#f3f1e8',.4], pamplemousse:['#f4a69c',.8], yuzuliq:['#ecd88a',.6], kolasyrup:['#5a2a14',1.4],
+  oleo:['#f0d27a',.6], orangesherbet:['#f39a3b',.6], vanillavodka:['#f4f2e6',.3], naspirit:['#e8d6a0',.4], balsamic:['#3a1a10',1.2], rosemarysyrup:['#e8e4c8',.4], cinnamonsyrup:['#c4884a',.6], coconutsyrup:['#f4f0e4',.4], water:['#f4f3ea',.2]
+};
+var ILL_NOCOL = {saline:1, salt:1, mint:1, spice:1, sugar:1, orangebitters:1, chocbitters:1, chamomilebitters:1, cinnamonbitters:1, pecanbitters:1, glitter:1, rosemary:1, thyme:1, lemonbasil:1, hotsauce:1, soysauce:1, orange:1, freshginger:1, orangeblossom:1, vanilla:1};
+var ILL_FRUIT = {raspberry:1, strawberry:1, blackberry:1, blueberry:1, grapes:1, pineapplefruit:1, cucumber:1, tangerine:1};
+var ILL_FIZZ = {soda:1, sparkling:1, tonic:1, gingerbeer:1, gingerale:1, cola:1, lemonade:1, beer:1, grapefruitsoda:1};
+function illAmt(a, k){
+  a = String(a || '').toLowerCase().replace(/½/g, '.5').replace(/¼/g, '.25').replace(/¾/g, '.75');
+  var n = parseFloat(a.replace(',', '.').replace(/^~/, '')); if (isNaN(n)) n = 1;
+  if (/\+/.test(a)) n = a.split('+').reduce(function(s, x){ return s + (parseFloat(x.replace(',', '.')) || 0); }, 0);
+  if (/cl/.test(a)) return n;
+  if (/del/.test(a)) return n * 3;
+  if (/tsk|bsk|bsp/.test(a)) return .5;
+  if (/spsk/.test(a)) return 1.5;
+  if (/dash|dråbe|drop|skvæt/.test(a)) return .15;
+  if (!a) return 1;
+  return ILL_FRUIT[k] ? 1.5 : 0;
+}
+function illHex(h){ return [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]; }
+function illSpec(d){
+  var m = d.m.toLowerCase(), keys = {}, w = 0, rgb = [0,0,0], gar = [];
+  d.i.forEach(function(x){
+    keys[x[2]] = 1;
+    if (x[3] || ILL_NOCOL[x[2]]) return;
+    var c = ILL_COL[x[2]] || ['#e3c98f', .7], a = illAmt(x[0], x[2]) * c[1];
+    if (!a) return;
+    var v = illHex(c[0]); w += a; for (var j = 0; j < 3; j++) rgb[j] += v[j] * a;
+  });
+  var col = '#efe9cf';
+  if (w) {
+    // blandede farver bliver grå; skru lidt op for mætningen
+    var c3 = rgb.map(function(v){ return v / w; }), avg = (c3[0] + c3[1] + c3[2]) / 3;
+    col = '#' + c3.map(function(v){ v = Math.max(0, Math.min(255, avg + (v - avg) * 1.35)); return ('0' + Math.round(v).toString(16)).slice(-2); }).join('');
+  }
+  var g = glass(d) || (keys.sparkling ? 'flute' : 'coupe');
+  // is
+  var ice = 'none';
+  if (/knust is|crushed/.test(m)) ice = 'crushed';
+  else if (/blend/.test(m)) ice = 'none';
+  else if (g === 'hoej' || g === 'kande') ice = 'cube';
+  else if (g === 'lav') ice = /stor isterning/.test(m) || (/rør/.test(m) && !/over (frisk )?is|frisk is|byg/.test(m)) ? 'big' : 'cube';
+  // top
+  var top = null, th = 6;
+  if (keys.eggwhite || keys.aquafaba) { top = '#f7f1df'; th = keys.cream ? 11 : 8; }
+  else if (/(top|toppet) med .*(fløde)|flydende piskefløde|rystet fløde/.test(m)) { top = '#f7f0e2'; th = 10; }
+  else if ((keys.espresso || keys.coldbrew) && /ryst/.test(m) && ice === 'none') { top = '#c99c66'; th = 6; }
+  else if (keys.redwine && /flyd|float|top/.test(m) && w) { top = '#6a1428'; th = 8; }
+  // pynt: først det opskriften siger
+  var pm = (m.match(/pynt[^.]*/) || [''])[0];
+  var gtxt = pm + ' ' + d.i.filter(function(x){ return x[3]; }).map(function(x){ return x[1].toLowerCase(); }).join(' ');
+  if (/limeskal|lime/.test(gtxt)) gar.push('lime');
+  if (/citronskal|lemon twist/.test(gtxt)) gar.push('twist');
+  if (/appelsin|orange twist/.test(gtxt)) gar.push('otwist');
+  if (/grapefrugt/.test(gtxt)) gar.push('gtwist');
+  if (/agurk|cucumber/.test(gtxt)) gar.push('cucumber');
+  if (/mynte|mint/.test(gtxt)) gar.push('mint');
+  if (/rosmarin|rosemary/.test(gtxt)) gar.push('herb');
+  if (/kaffebønne/.test(gtxt)) gar.push('beans');
+  if (/kanel|cinnamon|muskat|nutmeg|kakao/.test(gtxt)) gar.push('dust');
+  if (/blueberr/.test(gtxt)) gar.push('berries');
+  if (/angostura/.test(gtxt) && top) gar.push('drops');
+  if (!gar.length) {
+    if (keys.mint) gar.push('mint');
+    else if (keys.rosemary || keys.thyme) gar.push('herb');
+    else if (keys.cucumber) gar.push('cucumber');
+    else if ((keys.espresso || keys.coffeeliq || keys.coldbrew) && top && top !== '#f7f1df') gar.push('beans');
+    else if (keys.sweetvermouth && keys.whiskey) gar.push('cherry');
+    else if (keys.lime) gar.push('lime');
+    else if (keys.lemon && !top) gar.push('twist');
+    else if (keys.grapefruit) gar.push('gtwist');
+    else if (keys.orangejuice || keys.aperol || keys.campari || keys.sweetvermouth || keys.whiskey || keys.brandy || keys.amaro) gar.push('otwist');
+  }
+  var s = {g:g, c:col, ice:ice, gar:gar.slice(0, 2)};
+  if (top) { s.top = top; s.th = th; }
+  for (var f in ILL_FIZZ) if (keys[f]) { s.fizz = 1; break; }
+  if (d.v) for (var o in d.v) s[o] = d.v[o];
+  return s;
+}
+var tagQ = '';  /* sat når man trykker på et nøgleord: så vises kun drinks med præcis det nøgleord */
+/* --- nøgleord: udregnes ud fra opskriften; d.t kan overstyre (array) --- */
+var T_BASE = {gin:'Gin', whiskey:'Whisky', brandy:'Brandy', applebrandy:'Brandy', pearbrandy:'Brandy', tequila:'Tequila', mezcal:'Mezcal',
+  rum:'Rom', spicedrum:'Rom', coconutrum:'Rom', cachaca:'Cachaça', vodka:'Vodka', vanillavodka:'Vodka', pisco:'Pisco', absinthe:'Absint',
+  aperol:'Aperol', campari:'Campari', coffeeliq:'Kaffelikør', limoncello:'Limoncello', licor43:'Licor 43', amaretto:'Amaretto', midori:'Midori',
+  jager:'Jägermeister', sparkling:'Bobler', redwine:'Vin', beer:'Øl', sweetvermouth:'Vermouth', dryvermouth:'Vermouth', fernet:'Fernet', amaro:'Amaro', ciociaro:'Amaro', cynar:'Cynar', lillet:'Lillet', chartreusev:'Chartreuse', chartreusey:'Chartreuse', chartreuse:'Chartreuse', baileys:'Baileys'};
+var T_ABV = {gin:40, whiskey:43, brandy:40, applebrandy:45, pearbrandy:40, tequila:40, mezcal:42, rum:40, spicedrum:35, coconutrum:21, cachaca:40,
+  vodka:40, vanillavodka:35, pisco:40, absinthe:60, chartreusev:55, chartreusey:40, chartreuse:40, fernet:39, jager:35, campari:25, aperol:11,
+  sweetvermouth:16, dryvermouth:18, lillet:17, cocchirosa:17, fino:15, oloroso:18, port:20, redwine:13, sparkling:12, limoncello:30, licor43:31,
+  amaretto:28, baileys:17, coffeeliq:20, midori:20, maraschino:32, orangeliq:40, cynar:16, amaro:23, ciociaro:30, elderflower:20, italicus:20,
+  cassis:15, beer:5, angostura:45, peychaud:35, strawberryliq:18, frangelico:20, cremedecacao:20, cremedementhe:25, yuzuliq:14, bergamotliq:20,
+  pamplemousse:15, violette:16};
+var T_TASTE = [
+  ['Kaffe', {espresso:1, coldbrew:1, coffeeliq:1, instantcoffee:1}, .5],
+  ['Tropisk', {pineapple:1, pineapplefruit:1, pineapplesyrup:1, coconutcream:1, coconutwater:1, coconutrum:1, coconutsyrup:1, orgeat:1, passionfruit:1, falernum:1, mango:1}, 1],
+  ['Sour', {lemon:1, lime:1, grapefruit:1, yuzu:1}, 1.5],
+  ['Bitter', {campari:1, aperol:1, amaro:1, cynar:1, fernet:1, ciociaro:1}, 1.5],
+  ['Cremet', {cream:1, milk:1, condensedmilk:1, coconutcream:1, baileys:1, yogurt:1, egg:1}, 1],
+  ['Bær', {raspberry:1, raspberrysyrup:1, strawberry:1, strawberryliq:1, blackberry:1, blueberry:1, blueberryjam:1, cassis:1, grapes:1}, 1],
+  ['Krydret', {ginger:1, gingerbeer:1, freshginger:1, spice:1, cinnamonsyrup:1, cinnamonhoney:1, cinnamonbitters:1, hotsauce:1, falernum:1}, .5],
+  ['Urtet', {chartreusev:1, chartreusey:1, chartreuse:1, absinthe:1, jager:1, rosemary:1, thyme:1, rosemarysyrup:1, lemonbasil:1}, .5],
+  ['Frisk', {mint:1, cucumber:1, elderflower:1, cremedementhe:1}, 0],
+  ['Boblende', {soda:1, sparkling:1, tonic:1, gingerale:1, cola:1, lemonade:1, beer:1, grapefruitsoda:1}, 0]
+];
+function tagVol(x){
+  var a = String(x[0] || '').trim();
+  if (!a) return ILL_FIZZ[x[2]] ? 8 : (x[2] === 'eggwhite' ? 3 : (x[2] === 'mint' ? 0 : .5));
+  var v = illAmt(a, x[2]);
+  return !v && (x[2] === 'lime' || x[2] === 'lemon') ? 2 : v;
+}
+function abv(d){
+  if (d.a) { var n = String(d.a).match(/[\d,.]+/g).map(function(v){ return parseFloat(v.replace(',', '.')); }); return n.reduce(function(s, v){ return s + v; }, 0) / n.length; }
+  var vol = 0, alc = 0, m = d.m.toLowerCase();
+  d.i.forEach(function(x){ if (x[3]) return; var v = tagVol(x); vol += v; if (T_ABV[x[2]]) alc += v * T_ABV[x[2]] / 100; else if (ING[x[2]] && ING[x[2]][1] === 'Spiritus') alc += v * .4; else if (ING[x[2]] && ING[x[2]][1] === 'Likør & vermouth') alc += v * .22; });
+  if (!vol) return 0;
+  vol *= /blend/.test(m) ? 1.4 : /ryst/.test(m) ? 1.25 : /rør/.test(m) ? 1.2 : 1.1;
+  return alc / vol * 100;
+}
+/* alkoholprocent: d.a hvis angivet, ellers et skøn ud fra opskriften (inkl. vand fra isen) */
+function isAlcIng(k){ return !!(T_ABV[k] || (ING[k] && (ING[k][1] === 'Spiritus' || ING[k][1] === 'Likør & vermouth'))); }
+function alcText(d){
+  if (d.a) return 'ca. ' + d.a + ' % alkohol';
+  var alc = d.i.filter(function(x){ return !x[3] && isAlcIng(x[2]); });
+  if (!alc.length) return 'Alkoholfri';
+  var all = d.i.filter(function(x){ return !x[3]; }), blank = all.filter(function(x){ return !String(x[0] || '').trim() && !ILL_FIZZ[x[2]] && !ILL_NOCOL[x[2]] && !/bitters|angostura|peychaud/.test(x[2]); });
+  if (blank.length * 2 > all.length) return '';   /* de fleste mål mangler: kan ikke skønnes */
+  return 'ca. ' + Math.round(abv(d)) + ' % alkohol';
+}
+function tags(d){
+  if (d.t) return d.t;
+  var amt = {}, out = [];
+  d.i.forEach(function(x){ if (!x[3]) amt[x[2]] = (amt[x[2]] || 0) + tagVol(x); });
+  // grundspiritus: den største mængde spiritus, ellers den største likør
+  var best = null, bv = 0;
+  var WEAK = {sparkling:1, redwine:1, sweetvermouth:1, dryvermouth:1};
+  [['Spiritus', 0], ['Likør & vermouth', 1], ['Likør & vermouth', 0]].some(function(p){
+    for (var k in amt) if (ING[k] && ING[k][1] === p[0] && !(p[1] && WEAK[k]) && amt[k] > bv) { bv = amt[k]; best = k; }
+    return !!best;
+  });
+  var anyAlc = d.i.some(function(x){ return !x[3] && isAlcIng(x[2]); });
+  if (amt.naspirit || !anyAlc) out.push('Alkoholfri');
+  else if (best) out.push(T_BASE[best] || ING[best][0].replace(/ \(.*\)/, ''));
+  var n = 0;
+  T_TASTE.forEach(function(t){
+    if (n >= 2) return;
+    var s = 0; for (var k in t[1]) if (amt[k] !== undefined) s += amt[k] || .01;
+    if (s && s >= t[2] && out.indexOf(t[0]) === -1 && !(t[0] === 'Boblende' && out[0] === 'Bobler')) { out.push(t[0]); n++; }
+  });
+  var a = abv(d);
+  if (!amt.naspirit && a) { if (a < 12) out.push('Let'); else if (a >= 24) out.push('Stærk'); }
+  return out;
+}
+/* --- kort --- */
+function card(d, lacking){
+  var el = document.createElement('article');
+  el.className = 'drink'; el.dataset.s = d.s;
+
+  var head = document.createElement('div'); head.className = 'head';
+  var pic = null, url = d.c ? 'https://www.instagram.com/p/' + d.c + '/' : null;
+  var svg = document.createElement('div'); svg.className = 'pic ill'; svg.innerHTML = illDraw(d);
+  if (url) {
+    pic = document.createElement('a'); pic.className = 'picwrap'; pic.href = url; pic.target = '_blank'; pic.rel = 'noopener';
+    pic.setAttribute('aria-hidden', 'true'); pic.tabIndex = -1; pic.appendChild(svg);
+  } else { pic = svg; pic.className = 'pic ill picwrap'; }
+  el.className += ' has-pic';
+  var h2 = document.createElement('h2');
+  if (url) {
+    var ha = document.createElement('a'); ha.href = url; ha.target = '_blank'; ha.rel = 'noopener';
+    ha.textContent = d.n; h2.appendChild(ha);
+  } else {
+    h2.textContent = d.n;
+  }
+  if (RECSET[d.s]) { var st = document.createElement('span'); st.className = 'star'; st.textContent = ' ★'; st.title = RECNAME; h2.appendChild(st); }
+  var tt = document.createElement('div'); tt.className = 'tt';
+  tt.appendChild(h2);
+  var lv = document.createElement('p'); lv.className = 'lvl';
+  var le = document.createElement('em'); le.textContent = LEVELS[level(d)]; lv.appendChild(le);
+  var gk = glass(d);
+  if (gk) { var sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '·'; lv.appendChild(sep); lv.appendChild(glassIcon(gk)); }
+  tt.appendChild(lv);
+  var tg = tags(d);
+  if (tg.length) {
+    var tp = document.createElement('p'); tp.className = 'tags';
+    tg.forEach(function(w, j){
+      if (j) { var s2 = document.createElement('span'); s2.className = 'sep'; s2.textContent = '·'; tp.appendChild(s2); }
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.title = 'Vis alle: ' + w;
+      b.addEventListener('click', function(){ qEl.value = w; tagQ = w.toLowerCase(); aiBtnPaint(); aiClose(); render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+      tp.appendChild(b);
+    });
+    tt.appendChild(tp);
+  }
+  head.appendChild(tt);
+  var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'fav'; fb.dataset.s = d.s;
+  function favPaint(b){ var on = !!mine.fav[d.s]; b.textContent = on ? '\u2665' : '\u2661'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.title = on ? 'Fjern fra mine favoritter' : 'Gem som favorit'; b.setAttribute('aria-label', b.title); }
+  favPaint(fb);
+  fb.addEventListener('click', function(){
+    if (mine.fav[d.s]) delete mine.fav[d.s]; else mine.fav[d.s] = 1;
+    saveMine();
+    Array.prototype.forEach.call(document.querySelectorAll('.fav[data-s="' + d.s + '"]'), favPaint);
+    var fc = document.getElementById('favcount'); if (fc) fc.textContent = favCount();
+  });
+  var cbt = document.createElement('button'); cbt.type = 'button'; cbt.className = 'cartbtn'; cbt.dataset.s = d.s;
+  cbt.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.3 11h10.8l2.2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>';
+  cbt.addEventListener('click', function(){
+    if (mine.cart[d.s]) delete mine.cart[d.s]; else mine.cart[d.s] = SC[d.s] || 1;
+    saveMine(); paintCart(d.s); cartUpdate();
+  });
+  head.appendChild(cbt);
+  head.appendChild(fb);
+  if (lacking && lacking.length) {
+    var mi = document.createElement('span'); mi.className = 'miss';
+    mi.textContent = 'mangler ' + lacking.length;
+    var s3 = document.createElement('span'); s3.className = 'sep'; s3.textContent = '·';
+    lv.appendChild(s3); lv.appendChild(mi);
+  }
+  el.appendChild(head);
+
+  var ul = document.createElement('ul'); ul.className = 'specs';
+  var amts = [];
+  d.i.forEach(function(x){
+    var li = document.createElement('li');
+    var a = document.createElement('span'); a.className = 'amt'; a.textContent = x[0] || '—'; amts.push([a, x[0]]);
+    var b = document.createElement('span'); b.className = 'ing';
+    b.textContent = x[1];
+    if (x[3]) { var em = document.createElement('em'); em.textContent = ' · pynt'; b.appendChild(em); }
+    if (lacking && lacking.indexOf(x[2]) !== -1) b.className = 'ing lack';
+    li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+  });
+  el.appendChild(ul);
+  if (pic) el.appendChild(pic);
+  var srow = document.createElement('div'); srow.className = 'scale';
+  var sl = document.createElement('span'); sl.textContent = 'Antal drinks'; srow.appendChild(sl);
+  var st = stepper(d.s, 1); srow.appendChild(st);
+  el.appendChild(srow);
+  el._scale = function(n){ st._set(n); amts.forEach(function(p){ p[0].textContent = scaleAmt(p[1], n) || '—'; }); };
+  var n0 = SC[d.s] || mine.cart[d.s] || 1; if (n0 !== 1) el._scale(n0);
+
+  var p = document.createElement('p'); p.className = 'method'; p.textContent = d.m;
+  el.appendChild(p);
+  el.appendChild(noteBox(d));
+  setTimeout(function(){ paintCart(d.s); }, 0);
+  var lbl = alcText(d);
+  if (lbl) { var cl = document.createElement('p'); cl.className = 'classic'; cl.textContent = lbl; el.appendChild(cl); }
+
+  return el;
+}
+
+/* --- skalering --- */
+function numFmt(v){ v = Math.round(v * 100) / 100; return (Math.abs(v - Math.round(v)) < .005 ? String(Math.round(v)) : String(v)).replace('.', ','); }
+function scaleAmt(a, n){
+  if (!a || n === 1) return a;
+  return a.replace(/[½¼¾]|\d+(?:[.,]\d+)?/g, function(m){ var v = m === '½' ? .5 : m === '¼' ? .25 : m === '¾' ? .75 : parseFloat(m.replace(',', '.')); return numFmt(v * n); });
+}
+function cardsFor(s){ return document.querySelectorAll('.drink[data-s="' + s + '"]'); }
+function setScale(s, n){
+  SC[s] = n;
+  if (mine.cart[s]) { mine.cart[s] = n; saveMine(); cartUpdate(); }
+  Array.prototype.forEach.call(cardsFor(s), function(c){ if (c._scale) c._scale(n); });
+}
+
+/* --- indkøbsliste --- */
+function parseAmt(a){
+  a = String(a || '').trim().replace(/½/g, '.5').replace(/¼/g, '.25').replace(/¾/g, '.75');
+  if (!a) return null;
+  var nums = (a.match(/\d+(?:[.,]\d+)?|\.\d+/g) || []).map(function(v){ return parseFloat(v.replace(',', '.')); });
+  var unit = a.replace(/~|\d+(?:[.,]\d+)?|\.\d+|[+–-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!nums.length) return {lo: 1, hi: 1, unit: a};
+  if (/\+/.test(a)) { var s = nums.reduce(function(x, y){ return x + y; }, 0); return {lo: s, hi: s, unit: unit}; }
+  if (/\d\s*[–-]\s*\d/.test(a) && nums.length > 1) return {lo: nums[0], hi: nums[1], unit: unit};
+  return {lo: nums[0], hi: nums[0], unit: unit};
+}
+function cartItems(){ return R.filter(function(d){ return mine.cart[d.s]; }); }
+function shopList(){
+  var map = Object.create(null), order = [];
+  cartItems().forEach(function(d){
+    var n = mine.cart[d.s];
+    d.i.forEach(function(x){
+      var k = x[2], e = map[k];
+      if (!e) { e = map[k] = {k: k, units: {}, uorder: [], loose: false, drinks: [], ds: {}}; order.push(k); }
+      if (!e.ds[d.s]) { e.ds[d.s] = 1; e.drinks.push(d.n + (n > 1 ? ' ×' + n : '')); }
+      var p = parseAmt(x[0]);
+      if (!p) { e.loose = true; return; }
+      if (!e.units[p.unit]) { e.units[p.unit] = {lo: 0, hi: 0}; e.uorder.push(p.unit); }
+      e.units[p.unit].lo += p.lo * n; e.units[p.unit].hi += p.hi * n;
+    });
+  });
+  return order.map(function(k){
+    var e = map[k];
+    var parts = e.uorder.map(function(u){ var v = e.units[u]; return (v.lo === v.hi ? numFmt(v.lo) : numFmt(v.lo) + '–' + numFmt(v.hi)) + (u ? ' ' + u : ''); });
+    if (e.loose) parts.push(parts.length ? 'lidt ekstra' : 'efter behov');
+    return {k: k, name: ING[k] ? ING[k][0] : k, shelf: ING[k] ? ING[k][1] : 'Andet', amount: parts.join(' + '), drinks: e.drinks, own: !!(have[k] || BASIC[k])};
+  });
+}
+var cartBar, cartDlg;
+function cartUpdate(){
+  var items = cartItems(), n = items.length;
+  cartBar.hidden = !n;
+  document.body.classList.toggle('has-cart', !!n);
+  cartBar.textContent = 'Indkøbsliste · ' + n + (n === 1 ? ' drink' : ' drinks');
+  if (cartDlg.open) cartFill();
+}
+function cartFill(){
+  var body = cartDlg.querySelector('.cartbody'); body.textContent = '';
+  var items = cartItems();
+  if (!items.length) { var e0 = document.createElement('p'); e0.className = 'muted'; e0.textContent = 'Listen er tom. Tryk på kurven på en drink for at lægge den på listen.'; body.appendChild(e0); return; }
+  var h = document.createElement('h3'); h.textContent = 'Drinks'; body.appendChild(h);
+  var dl = document.createElement('ul'); dl.className = 'cartdrinks';
+  items.forEach(function(d){
+    var li = document.createElement('li');
+    var nm = document.createElement('span'); nm.textContent = d.n; li.appendChild(nm);
+    li.appendChild(stepper(d.s, mine.cart[d.s]));
+    var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×'; rm.setAttribute('aria-label', 'Fjern ' + d.n);
+    rm.addEventListener('click', function(){ delete mine.cart[d.s]; saveMine(); paintCart(d.s); cartUpdate(); });
+    li.appendChild(rm); dl.appendChild(li);
+  });
+  body.appendChild(dl);
+  var list = shopList(), buy = list.filter(function(x){ return !x.own && !mine.got[x.k]; }), gone = list.filter(function(x){ return !x.own && mine.got[x.k]; }), own = list.filter(function(x){ return x.own; });
+  function block(arr, tick){
+    var wrap = document.createElement('div');
+    SHELVES.forEach(function(sh){
+      var rows = arr.filter(function(x){ return x.shelf === sh; }); if (!rows.length) return;
+      var h4 = document.createElement('h4'); h4.textContent = sh; wrap.appendChild(h4);
+      var ul = document.createElement('ul'); ul.className = 'shop';
+      rows.forEach(function(x){
+        var li = document.createElement('li');
+        var a = document.createElement('span'); a.className = 'samt'; a.textContent = x.amount;
+        var b = document.createElement('span'); b.className = 'sname'; b.textContent = x.name;
+        var c = document.createElement('small'); c.textContent = x.drinks.join(', ');
+        b.appendChild(c); li.appendChild(b); li.appendChild(a);
+        if (tick === 'x') {
+          var rx = document.createElement('button'); rx.type = 'button'; rx.className = 'shopx'; rx.textContent = '\u00d7';
+          rx.title = 'Fjern ' + x.name + ' fra listen'; rx.setAttribute('aria-label', rx.title);
+          rx.addEventListener('click', function(){ mine.got[x.k] = 1; saveMine(); cartFill(); });
+          li.appendChild(rx);
+        } else if (tick === 'back') {
+          var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'shopback'; rb.textContent = 'Sæt på igen';
+          rb.addEventListener('click', function(){ delete mine.got[x.k]; saveMine(); cartFill(); });
+          li.appendChild(rb);
+        }
+        ul.appendChild(li);
+      });
+      wrap.appendChild(ul);
+    });
+    return wrap;
+  }
+  var h2 = document.createElement('h3'); h2.textContent = buy.length ? 'Skal købes · ' + buy.length : 'Du har det hele'; body.appendChild(h2);
+  if (buy.length) {
+    var hint = document.createElement('p'); hint.className = 'muted'; hint.textContent = 'Tryk på × for at fjerne det, du allerede har eller har købt.'; body.appendChild(hint);
+    body.appendChild(block(buy, 'x'));
+  }
+  if (gone.length) {
+    var hg = document.createElement('h3'); hg.textContent = 'Fjernet fra listen · ' + gone.length; body.appendChild(hg);
+    body.appendChild(block(gone, 'back'));
+  }
+  if (own.length) {
+    var det = document.createElement('details'); det.className = 'owned';
+    var sm = document.createElement('summary'); sm.textContent = 'Har du allerede (' + own.length + ') – tjek at der er nok'; det.appendChild(sm);
+    det.appendChild(block(own)); body.appendChild(det);
+  }
+  if (BAR_ON && !Object.keys(have).length) { var tip = document.createElement('p'); tip.className = 'muted'; tip.textContent = 'Tip: Vælg det, du har, under Mit barskab, så kommer det ikke med på listen.'; body.appendChild(tip); }
+  cartDlg._text = buy.map(function(x){ return '- ' + x.name + ': ' + x.amount; }).join('\n');
+}
+function paintCart(s){
+  Array.prototype.forEach.call(document.querySelectorAll('.cartbtn[data-s="' + s + '"]'), function(b){
+    var on = !!mine.cart[s]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.title = on ? 'Fjern fra indkøbslisten' : 'Læg på indkøbslisten'; b.setAttribute('aria-label', b.title);
+  });
+}
+function stepper(s, n){
+  var w = document.createElement('span'); w.className = 'step';
+  var m = document.createElement('button'); m.type = 'button'; m.textContent = '−'; m.setAttribute('aria-label', 'Færre');
+  var v = document.createElement('span'); v.className = 'stepv'; v.textContent = n;
+  var p = document.createElement('button'); p.type = 'button'; p.textContent = '+'; p.setAttribute('aria-label', 'Flere');
+  m.addEventListener('click', function(){ var c = SC[s] || mine.cart[s] || 1; if (c > 1) setScale(s, c - 1); });
+  p.addEventListener('click', function(){ var c = SC[s] || mine.cart[s] || 1; if (c < 50) setScale(s, c + 1); });
+  w.appendChild(m); w.appendChild(v); w.appendChild(p);
+  w._set = function(k){ v.textContent = k; };
+  return w;
+}
+
+function noteBox(d){
+  var box = document.createElement('div'); box.className = 'mynote';
+  function show(){
+    box.textContent = '';
+    var txt = mine.note[d.s];
+    if (txt) { var q = document.createElement('p'); q.className = 'notetxt'; q.textContent = txt; box.appendChild(q); }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'notebtn';
+    b.textContent = txt ? 'Rediger note' : '+ Tilføj note';
+    b.addEventListener('click', edit); box.appendChild(b);
+  }
+  function edit(){
+    box.textContent = '';
+    var ta = document.createElement('textarea'); ta.rows = 3; ta.value = mine.note[d.s] || '';
+    ta.placeholder = 'Fx "lidt mindre sirup" eller "god med mezcal i stedet"';
+    ta.setAttribute('aria-label', 'Min note til ' + d.n);
+    var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'notebtn'; ok.textContent = 'Gem';
+    var no = document.createElement('button'); no.type = 'button'; no.className = 'notebtn quiet'; no.textContent = 'Fortryd';
+    ok.addEventListener('click', function(){ var v = ta.value.trim(); if (v) mine.note[d.s] = v; else delete mine.note[d.s]; saveMine(); show(); });
+    no.addEventListener('click', show);
+    var row = document.createElement('div'); row.className = 'noterow'; row.appendChild(ok); row.appendChild(no);
+    box.appendChild(ta); box.appendChild(row); ta.focus();
+  }
+  show();
+  return box;
+}
+
+function section(title, near, cat){
+  var h = document.createElement('h2');
+  h.className = near ? 'cat near' : 'cat';
+  if (cat) { h.id = slug(cat); if (cat === RECNAME) h.className += ' rec'; }
+  h.textContent = title;
+  return h;
+}
+
+function hay(d){
+  return (d.n + ' ' + (mine.note[d.s] || '') + ' ' + tags(d).join(' ') + ' ' + (d.k || 'Gin') + ' ' + LEVELS[level(d)] + ' ' + (glass(d) ? GLASS[glass(d)].t : '') + ' ' + d.i.map(function(x){ return x[1] + ' ' + (ING[x[2]] ? ING[x[2]][0] : ''); }).join(' ')).toLowerCase();
+}
+
+function render(){
+  var term = qEl.value.trim().toLowerCase();
+  var picked = Object.keys(have);
+  var keys = picked.filter(function(k){ return k !== 'noalc'; });
+  var tagHit = tagQ && term === tagQ;
+  var pool = R.filter(function(d){ return (!term || (tagHit ? tags(d).some(function(w){ return w.toLowerCase() === term; }) : hay(d).indexOf(term) !== -1)) && (!have.noalc || !isAlc(d)) && (!onlyRec || RECSET[d.s]) && (!onlyFav || mine.fav[d.s]) && (!lvlCount || lvlSel[level(d)]); });
+
+  listEl.textContent = '';
+  emptyEl.hidden = true;
+  resetEl.hidden = !(picked.length || lvlCount || onlyRec || onlyFav || term || btl);
+
+  pickedEl.textContent = !picked.length ? '— vælg det du har hjemme'
+    : keys.length && keys.length < MINPICK ? '— ' + picked.length + ' valgt · vælg én mere'
+    : '— ' + picked.length + ' valgt';
+
+  if (btl) {
+    /* start med en flaske: alle drinks med flasken, sorteret efter hvor lidt andet man mangler */
+    fillCats(null);
+    var bname = ING[btl][0].replace(/ \(.*\)/, '');
+    var hits = [];
+    pool.forEach(function(d){
+      if (!d.i.some(function(x){ return x[2] === btl && !x[3]; })) return;
+      var lack = [];
+      d.i.forEach(function(x){ if (needs(x) && x[2] !== btl && !have[x[2]] && lack.indexOf(x[2]) === -1) lack.push(x[2]); });
+      hits.push([d, lack]);
+    });
+    hits.sort(function(a, b){ return a[1].length - b[1].length || level(a[0]) - level(b[0]) || a[0].n.localeCompare(b[0].n, 'da'); });
+    var intro = document.createElement('p'); intro.className = 'note';
+    intro.textContent = hits.length
+      ? hits.length + (hits.length === 1 ? ' drink' : ' drinks') + ' med ' + bname + '. De øverste kræver mindst ud over flasken og almindelige køkkenvarer.'
+      : 'Ingen drinks med ' + bname + ' matcher dine øvrige filtre.';
+    listEl.appendChild(intro);
+    var groups = [[0, BAR_ON ? 'Kan laves med det, du har' : 'Kun flasken og køkkenvarer'], [1, 'Mangler én ting'], [2, 'Mangler to ting'], [3, 'Mangler tre eller flere']];
+    groups.forEach(function(g){
+      var rows = hits.filter(function(h){ return g[0] === 3 ? h[1].length >= 3 : h[1].length === g[0]; });
+      if (!rows.length) return;
+      listEl.appendChild(section(g[1] + ' · ' + rows.length, g[0] > 0));
+      rows.forEach(function(h){ listEl.appendChild(card(h[0], h[1])); });
+    });
+    document.getElementById('n').textContent = String(hits.length);
+    return;
+  }
+
+  if (keys.length < MINPICK) {
+    if (keys.length) {
+      var hint = document.createElement('p'); hint.className = 'note';
+      hint.textContent = 'Vælg én ting mere i Mit barskab, så viser bogen, hvad du kan lave.';
+      listEl.appendChild(hint);
+    }
+    if (!pool.length) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = 'Ingen opskrifter matcher søgningen.';
+      document.getElementById('n').textContent = '0';
+      return;
+    }
+    if (!term && !onlyRec && !onlyFav) {
+      var inPool = Object.create(null); pool.forEach(function(d){ inPool[d.s] = d; });
+      var favs = pool.filter(function(d){ return mine.fav[d.s]; });
+      if (favs.length) {
+        listEl.appendChild(section('\u2665 Mine favoritter · ' + favs.length, false, 'Mine favoritter'));
+        favs.forEach(function(d){ listEl.appendChild(card(d, null)); });
+      }
+      var recs = REC.map(function(s){ return inPool[s]; }).filter(Boolean);
+      if (recs.length) {
+        listEl.appendChild(section('★ ' + RECNAME + ' · ' + recs.length, false, RECNAME));
+        recs.forEach(function(d){ listEl.appendChild(card(d, null)); });
+      }
+    }
+    var byCat = {};
+    pool.forEach(function(d){
+      var k = catOf(d);
+      (byCat[k] = byCat[k] || []).push(d);
+    });
+    CATS.forEach(function(k){
+      if (!byCat[k]) return;
+      listEl.appendChild(section(k + ' · ' + byCat[k].length, false, k));
+      byCat[k].forEach(function(d){ listEl.appendChild(card(d, null)); });
+    });
+    fillCats(byCat);
+    document.getElementById('n').textContent = String(pool.length);
+    return;
+  }
+
+  fillCats(null);
+  var can = [], near = [];
+  pool.forEach(function(d){
+    var lack = [];
+    d.i.forEach(function(x){
+      if (!needs(x)) return;                   /* pynt, køkkenvarer og "valgfri" tæller ikke */
+      if (!have[x[2]] && lack.indexOf(x[2]) === -1) lack.push(x[2]);
+    });
+    if (lack.length === 0) can.push(d);
+    else if (lack.length === 1) near.push([d, lack]);
+  });
+
+  /* indkøbstip: den manglende ingrediens, der åbner flest drinks */
+  var buy = {};
+  near.forEach(function(p){ buy[p[1][0]] = (buy[p[1][0]] || 0) + 1; });
+  var top = Object.keys(buy).sort(function(a, b){ return buy[b] - buy[a] || ING[a][0].localeCompare(ING[b][0], 'da'); }).slice(0, 3);
+  if (top.length) {
+    var tip = document.createElement('div'); tip.className = 'note buy';
+    var tb = document.createElement('strong'); tb.textContent = 'Køb én ting mere'; tip.appendChild(tb);
+    var tl = document.createElement('ul');
+    top.forEach(function(k){
+      var li = document.createElement('li');
+      li.textContent = ING[k][0] + ' → ' + buy[k] + (buy[k] === 1 ? ' drink mere' : ' drinks mere');
+      tl.appendChild(li);
+    });
+    tip.appendChild(tl); listEl.appendChild(tip);
+  }
+  if (can.length) {
+    listEl.appendChild(section('Kan laves nu · ' + can.length));
+    can.forEach(function(d){ listEl.appendChild(card(d, [])); });
+  }
+  if (near.length) {
+    listEl.appendChild(section('Mangler én ingrediens · ' + near.length, true));
+    near.forEach(function(p){ listEl.appendChild(card(p[0], p[1])); });
+  }
+  if (!can.length && !near.length) {
+    emptyEl.hidden = false;
+    emptyEl.textContent = 'Ingen opskrifter er inden for rækkevidde endnu. Vælg flere ingredienser – citron, lime og en spiritus åbner flest.';
+  }
+  document.getElementById('n').textContent = String(can.length + near.length);
+}
+
+/* --- sværhedsgrad --- */
+var lvlSel = Object.create(null), lvlCount = 0;
+(saved.lvl || []).forEach(function(v){ lvlSel[v] = true; }); lvlCount = Object.keys(lvlSel).length;
+function lvlText(){ return lvlCount ? '— ' + [1,2,3].filter(function(x){ return lvlSel[x]; }).map(function(x){ return LEVELS[x].toLowerCase(); }).join(', ') : '— alle'; }
+var lvlChips = document.getElementById('lvlchips'), lvlPicked = document.getElementById('lvlpicked');
+[1,2,3].forEach(function(v){
+  var lab = document.createElement('label'); lab.className = 'chip';
+  var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!lvlSel[v];
+  var sp = document.createElement('span'); sp.textContent = LEVELS[v];
+  cb.addEventListener('change', function(){
+    if (cb.checked) lvlSel[v] = true; else delete lvlSel[v];
+    lvlCount = Object.keys(lvlSel).length;
+    lvlPicked.textContent = lvlText();
+    saveState(); render();
+  });
+  lab.appendChild(cb); lab.appendChild(sp); lvlChips.appendChild(lab);
+});
+
+/* --- kategorier --- */
+lvlPicked.textContent = lvlText();
+var catChips = document.getElementById('catchips'), catPicked = document.getElementById('catpicked');
+var catBox = document.getElementById('catbox');
+function fillCats(byCat){
+  catChips.textContent = '';
+  var lab = document.createElement('label'); lab.className = 'chip';
+  var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = onlyRec;
+  var sp = document.createElement('span'); sp.textContent = '★ Mathias anbefaler (' + REC.length + ')';
+  cb.addEventListener('change', function(){ onlyRec = cb.checked; saveState(); render(); });
+  lab.appendChild(cb); lab.appendChild(sp); catChips.appendChild(lab);
+  var lf = document.createElement('label'); lf.className = 'chip';
+  var cf = document.createElement('input'); cf.type = 'checkbox'; cf.checked = onlyFav;
+  var sf = document.createElement('span'); sf.innerHTML = '\u2665 Mine favoritter (<span id="favcount"></span>)';
+  sf.querySelector('#favcount').textContent = favCount();
+  cf.addEventListener('change', function(){ onlyFav = cf.checked; saveState(); render(); });
+  lf.appendChild(cf); lf.appendChild(sf); catChips.appendChild(lf);
+  CATS.forEach(function(k){
+    var a = document.createElement('a'); a.className = 'chip-link';
+    a.href = '#' + slug(k);
+    a.textContent = k + (byCat && byCat[k] ? ' (' + byCat[k].length + ')' : '');
+    if (!byCat || !byCat[k]) a.className += ' off';
+    catChips.appendChild(a);
+  });
+  var u = document.createElement('a'); u.className = 'chip-link'; u.href = '#uden-opskrift'; u.textContent = 'Uden opskrift';
+  catChips.appendChild(u);
+  catPicked.textContent = onlyRec && onlyFav ? '— ★ anbefalede blandt dine favoritter' : onlyFav ? '— kun mine favoritter' : onlyRec ? '— kun ★ Mathias anbefaler' : (byCat ? '— hop til en kategori' : '— bruges i den almindelige visning');
+}
+catChips.addEventListener('click', function(e){
+  var a = e.target.closest('a.chip-link'); if (!a) return;
+  e.preventDefault();
+  var id = a.getAttribute('href').slice(1), t = document.getElementById(id);
+  if (!t) return;
+  catBox.open = false;
+  var off = id === 'uden-opskrift' ? 0 : document.querySelector('.tools').offsetHeight + 8;
+  window.scrollTo({top: t.getBoundingClientRect().top + window.pageYOffset - off, behavior: 'smooth'});
+});
+
+/* kun én værktøjsboks åben ad gangen, så den klæbende top ikke vokser */
+var boxes = Array.prototype.slice.call(document.querySelectorAll('.tools details.bar'));
+boxes.forEach(function(b){ b.addEventListener('toggle', function(){ if (b.open) boxes.forEach(function(o){ if (o !== b) o.open = false; }); }); });
+qEl.addEventListener('input', render);
+
+/* --- AI-forslag: spørgsmålet sendes til Netlify-funktionen /api/forslag (som har API-nøglen) --- */
+var aiBox = document.getElementById('ai'), aiBtn = document.getElementById('aibtn'), aiMsg = document.getElementById('aimsg'),
+    aiList = document.getElementById('ailist'), aiQ = document.getElementById('aiq'), aiCtl = null;
+var BYSLUG = Object.create(null); R.forEach(function(d){ BYSLUG[d.s] = d; });
+function aiBtnPaint(){ aiBtn.disabled = qEl.value.trim().length < 3; }
+function aiClose(){
+  if (aiCtl) { aiCtl.abort(); aiCtl = null; }
+  if (aiBox.hidden) return;
+  aiBox.hidden = true; listEl.hidden = false; render();
+}
+function aiShow(q){
+  aiBox.hidden = false; listEl.hidden = true; emptyEl.hidden = true;
+  aiQ.textContent = '\u201c' + q + '\u201d';
+  aiList.textContent = ''; aiMsg.className = 'aimsg';
+  aiMsg.innerHTML = '<span class="aiwait">Tænker over bogens drinks \u2026</span>';
+}
+function aiErr(t){ aiMsg.className = 'aimsg err'; aiMsg.textContent = t; }
+function aiAsk(){
+  var q = qEl.value.trim(); if (q.length < 3) return;
+  if (aiCtl) aiCtl.abort();
+  aiShow(q); boxes.forEach(function(b){ b.open = false; });
+  if (navigator.onLine === false) { aiErr('AI kræver internet. Den almindelige søgning virker stadig uden.'); return; }
+  var ctl = aiCtl = new AbortController();
+  fetch('/api/forslag', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({q: q}), signal: ctl.signal})
+    .then(function(r){
+      if (r.status === 404) throw new Error('AI virker kun på den udgivne drinksbog (drinksbogen.netlify.app).');
+      if (r.status === 429) throw new Error('Du har spurgt mange gange på kort tid. Vent et minut og prøv igen.');
+      return r.json().catch(function(){ return null; }).then(function(j){ if (!j) throw new Error('AI virker kun på den udgivne drinksbog (drinksbogen.netlify.app).'); if (!r.ok) throw new Error(j.fejl || 'AI kunne ikke svare lige nu.'); return j; });
+    })
+    .then(function(j){
+      if (ctl !== aiCtl) return;
+      aiCtl = null;
+      aiMsg.className = 'aimsg'; aiMsg.textContent = j.besked || '';
+      var n = 0;
+      (j.forslag || []).forEach(function(f){
+        var d = BYSLUG[f.s]; if (!d) return;
+        var el = card(d);
+        if (f.grund) { var g = document.createElement('p'); g.className = 'aigrund'; g.textContent = '\u2192 ' + f.grund; el.insertBefore(g, el.firstChild); }
+        aiList.appendChild(el); n++;
+      });
+      var nEl = document.getElementById('n'); if (nEl) nEl.textContent = n;
+      if (!n && !j.besked) aiMsg.textContent = 'AI fandt ingen drinks, der passer. Prøv at beskrive det anderledes.';
+    })
+    .catch(function(e){ if (e.name === 'AbortError' || ctl !== aiCtl) return; aiCtl = null; aiErr(e.message || 'AI kunne ikke svare lige nu.'); });
+}
+aiBtn.addEventListener('click', aiAsk);
+qEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !aiBtn.disabled && /\s\S+\s/.test(qEl.value.trim())) { e.preventDefault(); aiAsk(); } });
+qEl.addEventListener('input', function(){ aiBtnPaint(); aiClose(); });
+document.getElementById('aiclose').addEventListener('click', function(){ aiClose(); qEl.focus(); });
+aiBtnPaint();
+cartBar = document.getElementById('cartbar'); cartDlg = document.getElementById('cartdlg');
+cartBar.addEventListener('click', function(){ cartFill(); try { cartDlg.showModal(); } catch(e){ cartDlg.setAttribute('open', ''); } });
+document.getElementById('cartclose').addEventListener('click', function(){ cartDlg.close ? cartDlg.close() : cartDlg.removeAttribute('open'); });
+cartDlg.addEventListener('click', function(e){ if (e.target === cartDlg) cartDlg.close(); });
+document.getElementById('cartempty').addEventListener('click', function(){
+  var ks = Object.keys(mine.cart); mine.cart = {}; mine.got = {}; saveMine(); ks.forEach(paintCart); cartUpdate();
+});
+document.getElementById('cartcopy').addEventListener('click', function(){
+  var b = this, txt = 'Indkøbsliste – Drinksbogen\n' + (cartDlg._text || '');
+  function done(ok){ b.textContent = ok ? 'Kopieret ✓' : 'Kunne ikke kopiere'; setTimeout(function(){ b.textContent = 'Kopiér "skal købes"'; }, 1800); }
+  try { navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); }); } catch(e){ done(false); }
+});
+resetEl.addEventListener('click', function(){
+  have = Object.create(null);
+  Array.prototype.forEach.call(shelfEl.querySelectorAll('input'), function(c){ c.checked = false; c.parentNode.classList.remove('on'); });
+  lvlSel = Object.create(null); lvlCount = 0;
+  Array.prototype.forEach.call(lvlChips.querySelectorAll('input'), function(c){ c.checked = false; });
+  lvlPicked.textContent = lvlText();
+  onlyRec = false; onlyFav = false; btl = ''; btlPaint(); qEl.value = ''; tagQ = ''; aiBtnPaint(); aiClose();
+  boxes.forEach(function(b){ b.open = false; });
+  saveState(); render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+render();
+cartUpdate();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    try { navigator.serviceWorker.register('sw.js').catch(function(){}); } catch(e) {}
+  });
+}
+</script>
+
+</body></html>
